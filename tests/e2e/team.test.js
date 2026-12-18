@@ -94,3 +94,17 @@ test('two teams play: hard question, half points on retry, pause, dino food at t
   assert.equal(submits(), before, '比賽不送成績');
   assert.deepEqual(p.errors, []);
 });
+
+test('leaving mid-game stops the countdown (no sounds on other pages)', async () => {
+  const p = await page();
+  await mode(p, { mode: 'class', zhuyin: false }, '#/L01/team');
+  await p.waitForSelector('.team-setup');
+  await p.click('.team-pick[data-student="bear"]');
+  await p.click('.team-pick[data-student="cat"]'); await p.click('.team-pick[data-student="cat"]');
+  await p.click('.team-start'); await p.waitForSelector('.team-q');
+  await p.evaluate(() => { window.__wrong = 0; const w = H3A.sfx.wrong; H3A.sfx.wrong = function () { window.__wrong++; return w(); }; location.hash = '#/L01'; });
+  await p.waitForSelector('.lc-card');
+  await p.waitForTimeout(41000);
+  assert.equal(await p.evaluate(() => window.__wrong), 0);
+  assert.deepEqual(p.errors, []);
+});

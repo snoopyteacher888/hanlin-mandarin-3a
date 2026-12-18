@@ -127,6 +127,8 @@
         stopTimer(); paused = false; pauseBtn.textContent = '⏸ 暫停';
         left = T.TIME[item.kind]; timerEl.textContent = left;
         timer = setInterval(function () {
+          /* 換頁了（老師按返回）：停止倒數，不要在別的頁面出聲 */
+          if (!document.body.contains(stage)) { stopTimer(); return; }
           if (paused) return;
           left--; timerEl.textContent = Math.max(0, left);
           if (left <= 0) { stopTimer(); wrong(true); }
