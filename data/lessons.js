@@ -12,11 +12,12 @@ window.H3A_LESSONS = [
   { id: 'L10', title: '秋千上的婚禮', open: true },
   { id: 'L11', title: '一路平安', open: true },
   { id: 'L12', title: '不一樣的團圓', open: true },
-  /* 三下：先不開放（三上還在上），老師用 #/B01?preview=1（B02～B06 同理）預覽；開學再改成 true */
+  /* 三下：先不開放（三上還在上），老師用 #/B01?preview=1（B02～B07 同理）預覽；開學再改成 true */
   { id: 'B01', title: '拔不起來的筆', open: false },
   { id: 'B02', title: '還差一點', open: false },
   { id: 'B03', title: '用膝蓋跳舞的女孩', open: false },
   { id: 'B04', title: '靜靜的淡水河', open: false },
   { id: 'B05', title: '茶鄉鹿谷', open: false },
-  { id: 'B06', title: '月世界之旅', open: false }
+  { id: 'B06', title: '月世界之旅', open: false },
+  { id: 'B07', title: '做泡菜', open: false }
 ];
