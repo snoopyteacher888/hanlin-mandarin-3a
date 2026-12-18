@@ -57,16 +57,21 @@
     var fStu = h('select', { class: 'big-select', 'aria-label': '學生' }, h('option', { value: '' }, '全部學生'));
     var fAct = h('select', { class: 'big-select', 'aria-label': '活動' }, h('option', { value: '' }, '全部活動'),
       ['read', 'readaloud', 'map', 'quiz', 'review', 'test', 'hanzi', 'vocab', 'charword', 'sentence', 'similar', 'listen', 'phrase', 'pattern', 'rhetoric', 'challenge', 'idiom'].map(function (a) { return h('option', { value: a }, H3A.pages.activityTitle(a)); }));
+    /* 三上、三下同一個網站（老師要求）：先選學期再看；預設跟首頁一樣 */
+    var fTerm = h('select', { class: 'big-select', 'aria-label': '學期' },
+      h('option', { value: '' }, '全部學期'), h('option', { value: '1' }, '三上'), h('option', { value: '2' }, '三下'));
+    fTerm.value = String(H3A.terms.defaultTerm(root.H3A_LESSONS || [], H3A.store.get('term', 0)));
+    function inTerm(r) { return !fTerm.value || H3A.terms.termOf(r.lesson) === Number(fTerm.value); }
     var fRange = h('select', { class: 'big-select', 'aria-label': '日期' },
       h('option', { value: 'week' }, '最近 7 天'), h('option', { value: 'today' }, '今天'), h('option', { value: 'all' }, '全部'));
     var gradeBox = h('div', { class: 'panel grade-panel' });
     var listBox = h('div', { class: 'panel' }), missBox = h('div', { class: 'panel' }), rosterBox = h('div', { class: 'panel' });
     var roster = [];
     var lastRecords = [];
-    main.appendChild(h('div', { class: 'form-row' }, fStu, fAct, fRange,
+    main.appendChild(h('div', { class: 'form-row' }, fTerm, fStu, fAct, fRange,
       h('button', { type: 'button', class: 'btn-secondary', onclick: function () { setToken(null); login(main, ctx); } }, '登出')));
     main.appendChild(gradeBox); main.appendChild(missBox); main.appendChild(listBox); main.appendChild(rosterBox);
-    [fStu, fAct, fRange].forEach(function (el) { el.addEventListener('change', load); });
+    [fTerm, fStu, fAct, fRange].forEach(function (el) { el.addEventListener('change', load); });
     fStu.addEventListener('change', loadSpeech);
 
     /* 📝 待批改：學生用「說說看」說的句子，老師判斷合不合理 */
@@ -80,7 +85,7 @@
           return;
         }
         /* 全班上課時老師當場打字、修改過的句子，不用再批改（老師要求），不放進待批改 */
-        showSpeech(mergePending((res.speech || []).filter(function (x) { return !(x.student === 'class' && x.place === 'school'); })));
+        showSpeech(mergePending((res.speech || []).filter(function (x) { return !(x.student === 'class' && x.place === 'school') && inTerm(x); })));
       }, function () { H3A.ui.clear(gradeBox); gradeBox.appendChild(h('p', { class: 'error' }, '待批改：無法連線，請檢查網路')); });
     }
     function speechRow(r) {
@@ -148,7 +153,7 @@
       var w = root.H3A_WORDS && root.H3A_WORDS[r.lesson];
       var d = w && H3A.wordq.speakDetail(w, r.qid);
       if (!d) return h('p', {}, '題目：' + r.prompt);
-      var prefix = r.lesson && r.lesson !== 'L06' ? '第 ' + parseInt(r.lesson.slice(1), 10) + ' 課　' : '';
+      var prefix = r.lesson && r.lesson !== 'L06' ? H3A.terms.lessonLabel(r.lesson) + '　' : '';
       return h('div', { class: 'speech-q' }, d.filter(function (x) { return x[1]; }).map(function (x, i) {
         return h('p', { class: i ? 'small' : '' }, (i ? '' : prefix) + x[0] + '：' + x[1]);
       }));
@@ -177,7 +182,7 @@
     function qText(id, lessonId) {
       lessonId = lessonId || 'L06';
       var lesson = lessons[lessonId];
-      var prefix = lessonId === 'L06' ? '' : '第 ' + parseInt(lessonId.slice(1), 10) + ' 課：';
+      var prefix = lessonId === 'L06' ? '' : H3A.terms.lessonLabel(lessonId) + '：';
       return prefix + qTextIn(id, lesson, lessonId);
     }
     function qTextIn(id, lesson, lessonId) {
@@ -200,7 +205,7 @@
       H3A.api.call('records', { token: token(), filter: filter }).then(function (res) {
         if (res.error === 'AUTH') { setToken(null); login(main, ctx); return; }
         if (res.roster) { roster = res.roster; fillRoster(); }
-        showList(res.records || []);
+        showList((res.records || []).filter(inTerm));
         loadSpeech();
       }, function () { H3A.ui.clear(listBox); listBox.appendChild(h('p', { class: 'error' }, '無法連線，請檢查網路')); });
     }

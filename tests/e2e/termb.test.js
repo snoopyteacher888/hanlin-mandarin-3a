@@ -192,3 +192,27 @@ test('title fits one line with zhuyin', () => withServer({ termB: true }, async 
   await p.waitForTimeout(300);
   assert.equal(await lines(), 1, '直書標題換行了');
 }));
+
+/* ===== 老師後台分學期 ===== */
+test('teacher dashboard filters by term', () => withServer({ termB: true }, async srv => {
+  const { p, errs } = await open('#/L01');
+  await p.evaluate(() => Promise.all(['L02', 'B01'].map((l, i) => H3A.api.call('submit', { record: { id: 'r-' + l, ts: new Date().toISOString(), student: 'bear', place: 'home',
+    lesson: l, activity: 'vocab', items: [{ q: 'v-玻璃', result: 'first', wrong: [] }], firstTryRate: 1, score: null, stars: 3, durationSec: 30 } }))));
+  srv.speech.push({ id: 'sp-b1', ts: new Date().toISOString(), student: 'bear', place: 'home', lesson: 'B01', activity: 'sentence', qid: 'v-玻璃',
+    prompt: '用玻璃說一句話', said: '窗戶是玻璃做的', status: 'pending', teacherNote: '', gradedAt: '' });
+  await p.evaluate(() => { location.hash = '#/teacher'; });
+  await p.fill('input[type=password]', 'teacher-pass'); await p.click('button[type=submit]');
+  const count = async n => p.waitForFunction(n => [...document.querySelectorAll('h2')].some(h => h.textContent === '作答紀錄（' + n + ' 筆）'), n);
+  const term = p.locator('select[aria-label="學期"]');
+  await term.waitFor();
+  assert.equal(await term.inputValue(), '2', '三下有開放的課：預設三下');
+  await count(1);
+  await term.selectOption(''); await count(2);
+  await term.selectOption('1'); await count(1);
+  await term.selectOption('2'); await count(1);
+  await p.waitForSelector('.speech-q');
+  assert.match(await p.textContent('.speech-q'), /^三下 第 1 課/);
+  await term.selectOption('1');
+  await p.waitForFunction(() => !document.querySelector('.speech-q'));
+  assert.deepEqual(errs, []);
+}));

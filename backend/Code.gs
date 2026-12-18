@@ -1,5 +1,5 @@
 /**
- * 國語三上學習樂園：老師後台（Google Apps Script）
+ * 國語三年級學習樂園（三上、三下）：老師後台（Google Apps Script）
  *
  * 設定方式見 docs/teacher-guide.md：
  * 1. 在 Google 試算表選「擴充功能 → Apps Script」，把這整個檔案貼上。
