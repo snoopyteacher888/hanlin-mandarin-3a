@@ -2,4 +2,5 @@
 node_modules/
 .DS_Store
 .superpowers/
+test-results/
 !tests/fixtures/*.plain.json
