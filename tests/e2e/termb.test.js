@@ -111,24 +111,37 @@ test('B lessons hatch term-2 dinosaurs', () => withServer({ termB: true }, async
   assert.deepEqual(await p.evaluate(() => [DinoBook.info('L01', 0).index, DinoBook.info('B01', 0).index]), [0, 36]);
 }));
 
-test('pets page has a section per term and counts both', () => withServer({ termB: true }, async () => {
+/* 老師要求：三上、三下的恐龍不要放在同一頁（往下找太久），上方切換學期，跟首頁同一個選擇 */
+const petIds = p => p.$$eval('.pet-lesson', x => x.map(e => e.id));
+test('pets page shows one term at a time', () => withServer({ termB: true }, async () => {
   const { p, errs } = await open('#/L01');
   await setPets(p, 'bear', { L01: [40, 0, 0], B01: [40, 40, 0] });
   await p.evaluate(() => { location.hash = '#/pets'; });
-  await p.waitForSelector('.pet-term[data-term="2"]');
-  assert.equal(await p.textContent('.pet-term[data-term="1"] h2'), '三上的恐龍');
-  assert.equal(await p.textContent('.pet-term[data-term="2"] h2'), '三下的恐龍');
-  assert.match(await p.textContent('.pet-count'), /已經養大 3 \/ 39 隻/);
-  assert.equal(await p.$$eval('.pet-term[data-term="2"] #pets-B01', x => x.length), 1);
-  assert.equal(await p.$$eval('.pet-term[data-term="1"] #pets-L01', x => x.length), 1);
+  await p.waitForSelector('.pet-term-tabs .term-tab[data-term="2"].is-on');
+  assert.deepEqual(await petIds(p), ['pets-B01']);
+  assert.match(await p.textContent('.pet-count'), /三下已經養大 2 \/ 3 隻/);
+  await p.click('.pet-term-tabs .term-tab[data-term="1"]');
+  await p.waitForSelector('.pet-term-tabs .term-tab[data-term="1"].is-on');
+  assert.equal((await petIds(p)).length, 12); assert.equal((await petIds(p))[0], 'pets-L01');
+  assert.match(await p.textContent('.pet-count'), /三上已經養大 1 \/ 36 隻/);
+  /* 跟首頁是同一個選擇 */
+  assert.equal(await p.evaluate(() => H3A.store.get('term')), 1);
   assert.deepEqual(errs, []);
 }));
 
-test('no B lessons → no 三下 section', () => withServer({}, async () => {
+test('opening dinos from a lesson shows that lesson\'s term', () => withServer({ termB: true }, async () => {
+  const { p } = await open('#/L01');
+  await p.evaluate(() => { H3A.store.set('term', 1); location.hash = '#/pets/B01'; });
+  await p.waitForSelector('.pet-term-tabs .term-tab[data-term="2"].is-on');
+  assert.deepEqual(await petIds(p), ['pets-B01']);
+}));
+
+test('no B lessons → no term tabs on the pets page', () => withServer({}, async () => {
   const { p } = await open('#/pets');
-  await p.waitForSelector('.pet-term[data-term="1"]');
-  assert.equal(await p.$('.pet-term[data-term="2"]'), null);
-  assert.match(await p.textContent('.pet-count'), /\/ 36 隻/);
+  await p.waitForSelector('.pet-lesson');
+  assert.equal(await p.$('.pet-term-tabs'), null);
+  assert.equal((await petIds(p)).length, 12);
+  assert.match(await p.textContent('.pet-count'), /已經養大 0 \/ 36 隻/);
 }));
 
 test('friends count both terms', () => withServer({ termB: true }, async srv => {

@@ -1529,5 +1529,3 @@ html.zhuyin .zy-only { display: inline-block; font-size: 2em; line-height: 1; ve
 .term-tab:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .term-empty { text-align: center; font-size: 1.2em; color: var(--ink-soft); margin: 24px 0; }
 @media (max-width: 420px) { .term-tab { min-width: 0; padding: 8px 22px; } }
-/* 我的恐龍：三上、三下兩區 */
-.pet-term-title { margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 3px solid var(--brand); color: var(--brand); font-size: 1.35em; }

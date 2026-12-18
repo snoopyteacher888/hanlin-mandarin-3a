@@ -413,26 +413,30 @@
     var student = ctx.settings.mode === 'class' ? 'class' : (ctx.settings.student || 'guest');
     pull(student, function () { H3A.router.render(); });
     var lessons = (root.H3A_LESSONS || []).filter(function (l) { return l.open; });
-    var total = lessons.length * P.PER_LESSON, grown = P.grownCount(load(student));
+    var focus = ctx.params && ctx.params.l;
+    /* 三上、三下的恐龍不放在同一頁（老師要求：往下找太久）：上方切換學期，跟首頁是同一個選擇；
+       從某一課點進來就看那一課的學期；只有一個學期有課就不顯示切換 */
+    var T = H3A.terms, both = T.ofTerm(lessons, 1).length && T.ofTerm(lessons, 2).length;
+    var term = focus && T.isLessonId(focus) ? T.termOf(focus) : T.defaultTerm(root.H3A_LESSONS || [], H3A.store.get('term', 0));
+    if (!both) term = T.ofTerm(lessons, 2).length ? 2 : 1;
+    var shown = T.ofTerm(lessons, term), mine = load(student), part = {};
+    shown.forEach(function (m) { if (mine[m.id]) part[m.id] = mine[m.id]; });
+    var total = shown.length * P.PER_LESSON, grown = P.grownCount(part);
+    if (both) main.appendChild(h('div', { class: 'term-tabs pet-term-tabs', role: 'group', 'aria-label': '選學期' }, [1, 2].map(function (t) {
+      return h('button', { type: 'button', class: 'term-tab' + (t === term ? ' is-on' : ''), 'data-term': String(t), 'aria-pressed': t === term ? 'true' : 'false',
+        onclick: function () { H3A.store.set('term', t); ctx.go('#/pets'); } }, T.termName(t));
+    })));
     main.appendChild(h('div', { class: 'pet-top' },
       h('p', {}, '做完關卡可以拿到那一課的食物，答對越多拿越多：簡單的關卡給葉子（+1），難的關卡給莓果（+3），錯題複習、朗讀課文、訂正老師退回的句子給稀有的黃金果實（+5），一關全部第一次就答對給肉排（+2，每天都能拿），還有機會掉特殊精華，餵蛋會孵出星耀恐龍！重複練習也能再拿到食物喔。'),
       h('p', {}, '點一下恐龍聽叫聲，左右拖曳可以旋轉看全身。長到 10 點蛋會孵出來，之後每 10 點長大一次：寶寶 → 幼年 → 少年，長到 ' + P.GROWN + ' 點就是成熟的恐龍。'),
-      h('p', { class: 'pet-count' }, '🏅 已經養大 ' + grown + ' / ' + total + ' 隻恐龍'),
+      h('p', { class: 'pet-count' }, '🏅 ' + (both ? T.termName(term) : '') + '已經養大 ' + grown + ' / ' + total + ' 隻恐龍'),
       syncable(student) && student !== 'class' ? h('p', { class: 'pet-sync', 'data-student': student }) : null));
     if (syncable(student) && student !== 'class') {
       var sent = H3A.store.get(key(student) + '.sent', 0), ts = H3A.store.get(key(student) + '.ts', 0);
       setTimeout(function () { if (sent && sent === ts) syncNote(student, 'ok'); else if (Object.keys(load(student)).length) { syncNote(student, 'wait'); push(student, true); } else syncNote(student, 'ok'); }, 0);
     }
-    if (ctx.settings.mode === 'class' && H3A.session.roster().length) main.appendChild(friendsBar(lessons));
-    var focus = ctx.params && ctx.params.l;
-    /* 三上、三下分兩區（老師要求）；那個學期還沒有開放的課就不顯示 */
-    [1, 2].forEach(function (t) {
-      var list = H3A.terms.ofTerm(lessons, t);
-      if (!list.length) return;
-      var box = h('section', { class: 'pet-term', 'data-term': String(t) }, h('h2', { class: 'pet-term-title' }, H3A.terms.termName(t) + '的恐龍'));
-      list.forEach(function (m) { box.appendChild(section(student, m, m.id === focus)); });
-      main.appendChild(box);
-    });
+    if (ctx.settings.mode === 'class' && H3A.session.roster().length) main.appendChild(friendsBar(shown));
+    shown.forEach(function (m) { main.appendChild(section(student, m, m.id === focus)); });
     if (focus) { var el = document.getElementById('pets-' + focus); if (el && el.scrollIntoView) setTimeout(function () { el.scrollIntoView({ block: 'start' }); }, 0); }
   }
   /* 一打開網站就跟後台對一次（不管在哪一頁） */
