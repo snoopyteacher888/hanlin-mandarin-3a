@@ -417,14 +417,14 @@
     /* 三上、三下的恐龍不放在同一頁（老師要求：往下找太久）：上方切換學期，跟首頁是同一個選擇；
        從某一課點進來就看那一課的學期；只有一個學期有課就不顯示切換 */
     var T = H3A.terms, both = T.ofTerm(lessons, 1).length && T.ofTerm(lessons, 2).length;
-    var term = focus && T.isLessonId(focus) ? T.termOf(focus) : T.defaultTerm(root.H3A_LESSONS || [], H3A.store.get('term', 0));
+    var term = focus && T.isLessonId(focus) ? T.termOf(focus) : H3A.currentTerm();
     if (!both) term = T.ofTerm(lessons, 2).length ? 2 : 1;
     var shown = T.ofTerm(lessons, term), mine = load(student), part = {};
     shown.forEach(function (m) { if (mine[m.id]) part[m.id] = mine[m.id]; });
     var total = shown.length * P.PER_LESSON, grown = P.grownCount(part);
     if (both) main.appendChild(h('div', { class: 'term-tabs pet-term-tabs', role: 'group', 'aria-label': '選學期' }, [1, 2].map(function (t) {
       return h('button', { type: 'button', class: 'term-tab' + (t === term ? ' is-on' : ''), 'data-term': String(t), 'aria-pressed': t === term ? 'true' : 'false',
-        onclick: function () { H3A.store.set('term', T.saveTerm(root.H3A_LESSONS || [], t)); ctx.go('#/pets'); } }, T.termName(t));
+        onclick: function () { H3A.pickTerm(t); ctx.go('#/pets'); } }, T.termName(t));
     })));
     main.appendChild(h('div', { class: 'pet-top' },
       h('p', {}, '做完關卡可以拿到那一課的食物，答對越多拿越多：簡單的關卡給葉子（+1），難的關卡給莓果（+3），錯題複習、朗讀課文、訂正老師退回的句子給稀有的黃金果實（+5），一關全部第一次就答對給肉排（+2，每天都能拿），還有機會掉特殊精華，餵蛋會孵出星耀恐龍！重複練習也能再拿到食物喔。'),

@@ -229,3 +229,14 @@ test('teacher dashboard filters by term', () => withServer({ termB: true }, asyn
   await p.waitForFunction(() => !document.querySelector('.speech-q'));
   assert.deepEqual(errs, []);
 }));
+
+/* 檢查後修正：點了還沒有課的三下，這次看得到「準備中」；下次打開網站回到三上 */
+test('tapping an empty 三下 shows 準備中 now, next visit is back on 三上', () => withServer({}, async () => {
+  const { p } = await open('#/');
+  await p.click('.term-tab[data-term="2"]');
+  await p.waitForSelector('.term-empty');
+  await p.goto(BASE + '#/L01'); await p.reload(); await p.waitForSelector('.lc-card');
+  await p.evaluate(() => { location.hash = '#/'; });
+  await p.waitForSelector('.term-tab[data-term="1"].is-on');
+  assert.equal((await cards(p)).length, 12);
+}));

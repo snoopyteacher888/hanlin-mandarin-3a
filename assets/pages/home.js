@@ -5,16 +5,21 @@
   var NAMES = { read: '聽課文', readaloud: '朗讀課文', map: '課文地圖', quiz: '理解提問', review: '錯題複習', test: '單元測驗', hanzi: '認識生字', vocab: '學會語詞', charword: '生字語詞', sentence: '用語詞造句', challenge: '語詞挑戰', idiom: '生字變成語', similar: '形近字', fix: '改錯字', listen: '聽聽看',
     phrase: '短語短句', pattern: '句型', rhetoric: '修辭小偵探', feedback: '老師的批改', redo: '句型修改' };
   H3A.pages.activityTitle = function (a) { return NAMES[a] || ''; };
+  /* 目前看的學期：這次打開網站時點過的，馬上照點的顯示（就算三下還沒有課，也要看得到「準備中」）；
+     下次打開網站才照預設規則（H3A.terms.defaultTerm，選過但沒有課的學期不算數）。恐龍頁也用這兩個 */
+  var picked = 0;
+  H3A.currentTerm = function () { return picked || H3A.terms.defaultTerm(root.H3A_LESSONS || [], H3A.store.get('term', 0)); };
+  H3A.pickTerm = function (t) { picked = t; H3A.store.set('term', H3A.terms.saveTerm(root.H3A_LESSONS || [], t)); };
   H3A.pages.home = function (main, ctx) {
     var grid = h('div', { class: 'lesson-grid' });
     var petWho = ctx.settings.mode === 'class' ? 'class' : (ctx.settings.student || 'guest');
     /* 三上、三下同一個網站（老師要求）：上方兩個大按鈕切換學期，記住這台裝置上次選的；
        沒選過的話，三下有開放的課就先看三下，不然看三上 */
     var T = H3A.terms, all = root.H3A_LESSONS || [];
-    var term = T.defaultTerm(all, H3A.store.get('term', 0));
+    var term = H3A.currentTerm();
     main.appendChild(h('div', { class: 'term-tabs', role: 'group', 'aria-label': '選學期' }, [1, 2].map(function (t) {
       return h('button', { type: 'button', class: 'term-tab' + (t === term ? ' is-on' : ''), 'data-term': String(t), 'aria-pressed': t === term ? 'true' : 'false',
-        onclick: function () { H3A.store.set('term', T.saveTerm(root.H3A_LESSONS || [], t)); ctx.go('#/'); } }, T.termName(t));
+        onclick: function () { H3A.pickTerm(t); ctx.go('#/'); } }, T.termName(t));
     })));
     var shown = T.ofTerm(all, term);
     if (!shown.length) main.appendChild(h('p', { class: 'term-empty' }, T.termName(term) + '的課準備中'));
