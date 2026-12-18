@@ -425,7 +425,14 @@
     }
     if (ctx.settings.mode === 'class' && H3A.session.roster().length) main.appendChild(friendsBar(lessons));
     var focus = ctx.params && ctx.params.l;
-    lessons.forEach(function (m) { main.appendChild(section(student, m, m.id === focus)); });
+    /* 三上、三下分兩區（老師要求）；那個學期還沒有開放的課就不顯示 */
+    [1, 2].forEach(function (t) {
+      var list = H3A.terms.ofTerm(lessons, t);
+      if (!list.length) return;
+      var box = h('section', { class: 'pet-term', 'data-term': String(t) }, h('h2', { class: 'pet-term-title' }, H3A.terms.termName(t) + '的恐龍'));
+      list.forEach(function (m) { box.appendChild(section(student, m, m.id === focus)); });
+      main.appendChild(box);
+    });
     if (focus) { var el = document.getElementById('pets-' + focus); if (el && el.scrollIntoView) setTimeout(function () { el.scrollIntoView({ block: 'start' }); }, 0); }
   }
   /* 一打開網站就跟後台對一次（不管在哪一頁） */

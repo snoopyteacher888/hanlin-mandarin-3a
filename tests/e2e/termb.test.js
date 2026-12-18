@@ -96,3 +96,58 @@ test('feedback badge still on the right card', () => withServer({ termB: true },
   await p.waitForTimeout(300);
   assert.equal(await p.$$eval('.lesson-card .fb-badge', x => x.length), 0);
 }));
+
+/* ===== 恐龍分學期 ===== */
+/* 放好 bear（或別人）的恐龍：fed 是 { 課次: [三隻的成長點數] } */
+async function setPets(p, who, fed) {
+  await p.evaluate(([who, fed]) => {
+    const all = H3A.petsUi.load(who);
+    Object.keys(fed).forEach(id => { const s = H3A.pets.lessonState(all, id); s.fed = fed[id]; all[id] = s; });
+    H3A.petsUi.save(who, all);
+  }, [who, fed]);
+}
+test('B lessons hatch term-2 dinosaurs', () => withServer({ termB: true }, async () => {
+  const { p } = await open('#/L01');
+  assert.deepEqual(await p.evaluate(() => [DinoBook.info('L01', 0).index, DinoBook.info('B01', 0).index]), [0, 36]);
+}));
+
+test('pets page has a section per term and counts both', () => withServer({ termB: true }, async () => {
+  const { p, errs } = await open('#/L01');
+  await setPets(p, 'bear', { L01: [40, 0, 0], B01: [40, 40, 0] });
+  await p.evaluate(() => { location.hash = '#/pets'; });
+  await p.waitForSelector('.pet-term[data-term="2"]');
+  assert.equal(await p.textContent('.pet-term[data-term="1"] h2'), '三上的恐龍');
+  assert.equal(await p.textContent('.pet-term[data-term="2"] h2'), '三下的恐龍');
+  assert.match(await p.textContent('.pet-count'), /已經養大 3 \/ 39 隻/);
+  assert.equal(await p.$$eval('.pet-term[data-term="2"] #pets-B01', x => x.length), 1);
+  assert.equal(await p.$$eval('.pet-term[data-term="1"] #pets-L01', x => x.length), 1);
+  assert.deepEqual(errs, []);
+}));
+
+test('no B lessons → no 三下 section', () => withServer({}, async () => {
+  const { p } = await open('#/pets');
+  await p.waitForSelector('.pet-term[data-term="1"]');
+  assert.equal(await p.$('.pet-term[data-term="2"]'), null);
+  assert.match(await p.textContent('.pet-count'), /\/ 36 隻/);
+}));
+
+test('friends count both terms', () => withServer({ termB: true }, async srv => {
+  const { p } = await open('#/L01', { student: 'cat' });
+  await setPets(p, 'cat', { L01: [40, 12, 0], B01: [12, 0, 0] });
+  await p.waitForFunction(() => JSON.parse(localStorage.getItem('h3a.pets.cat.sent') || '0') > 0, null, { timeout: 8000 });
+  /* 學校的電子白板（全班模式）：照 pets.test.js 的進法 */
+  const q = await (await browser.newContext()).newPage();
+  await q.addInitScript(() => localStorage.setItem('h3a.settings', JSON.stringify({ mode: 'class', zhuyin: false })));
+  await q.goto(BASE + '#/pets');
+  if (await q.waitForSelector('.picker-card[data-student="class"]', { timeout: 3000 }).catch(() => null)) await q.click('.picker-card[data-student="class"]');
+  await q.waitForSelector('.friend-card[data-student="cat"]');
+  assert.equal(await q.textContent('.friend-card[data-student="cat"] .friend-n'), '孵出 3 隻　🏅 養大 1 隻');
+}));
+
+test('home roams dinos from both terms', () => withServer({ termB: true }, async () => {
+  const { p } = await open('#/L01');
+  await setPets(p, 'bear', { L01: [20, 0, 0], B01: [12, 0, 0] });
+  await p.evaluate(() => { location.hash = '#/'; });
+  await p.waitForSelector('.roam-dino');
+  assert.equal(await p.$$eval('.roam-dino', x => x.length), 2);
+}));

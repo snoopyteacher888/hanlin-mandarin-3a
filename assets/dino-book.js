@@ -4,7 +4,9 @@ const families='暴龍 三角龍 劍龍 長頸龍 翼龍 甲龍 棘龍 冠龍 �
 const forms='森野 月牙 珊瑚 雪羽 雷霆 水晶'.split(' ')
 const motifs=['●','▲','◆','❀','✦','⬢','◐','♥','✿','★','◒','✧']
 const season=Number(root.DINO_TERM)===2||/mandarin-[2-6]b(\/|$)/i.test(location.pathname)?2:1
-function info(id,slot,term=season){
+function info(id,slot,term){
+ /* 三上、三下同一個網站（老師要求）：B 開頭的課次是三下，用下學期那一批恐龍 */
+ if(term===undefined)term=/^B/.test(String(id))?2:season
  let n=parseInt(String(id).slice(1),10)
  if(n<1||n>24||!Number.isInteger(n)||![0,1,2].includes(slot))throw Error('課次或位置超出範圍')
  const index=(n-1)*3+slot+(term===2&&n<=12?36:0)
