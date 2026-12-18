@@ -68,7 +68,7 @@ test('first visit with an open B lesson shows 三下, choice is remembered', () 
   /* 重新打開網站（第一次進首頁會先問「你是誰」，所以從課次頁進來再回首頁） */
   await p.goto(BASE + '#/L01'); await p.reload(); await p.waitForSelector('.lc-card');
   await p.evaluate(() => { location.hash = '#/'; }); await p.waitForSelector('.lesson-card');
-  assert.equal(await p.evaluate(() => H3A.store.get('term')), 1);
+  assert.equal(await p.evaluate(() => H3A.store.get('term').t), 1);
   await p.waitForSelector('.term-tab[data-term="1"].is-on');
   await p.click('[data-lesson="L03"]');
   await p.waitForFunction(() => location.hash === '#/L03');
@@ -125,13 +125,13 @@ test('pets page shows one term at a time', () => withServer({ termB: true }, asy
   assert.equal((await petIds(p)).length, 12); assert.equal((await petIds(p))[0], 'pets-L01');
   assert.match(await p.textContent('.pet-count'), /三上已經養大 1 \/ 36 隻/);
   /* 跟首頁是同一個選擇 */
-  assert.equal(await p.evaluate(() => H3A.store.get('term')), 1);
+  assert.equal(await p.evaluate(() => H3A.store.get('term').t), 1);
   assert.deepEqual(errs, []);
 }));
 
 test('opening dinos from a lesson shows that lesson\'s term', () => withServer({ termB: true }, async () => {
   const { p } = await open('#/L01');
-  await p.evaluate(() => { H3A.store.set('term', 1); location.hash = '#/pets/B01'; });
+  await p.evaluate(() => { H3A.store.set('term', { t: 1, b: 1 }); location.hash = '#/pets/B01'; });
   await p.waitForSelector('.pet-term-tabs .term-tab[data-term="2"].is-on');
   assert.deepEqual(await petIds(p), ['pets-B01']);
 }));

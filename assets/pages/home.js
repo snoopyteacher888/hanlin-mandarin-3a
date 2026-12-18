@@ -14,7 +14,7 @@
     var term = T.defaultTerm(all, H3A.store.get('term', 0));
     main.appendChild(h('div', { class: 'term-tabs', role: 'group', 'aria-label': '選學期' }, [1, 2].map(function (t) {
       return h('button', { type: 'button', class: 'term-tab' + (t === term ? ' is-on' : ''), 'data-term': String(t), 'aria-pressed': t === term ? 'true' : 'false',
-        onclick: function () { H3A.store.set('term', t); ctx.go('#/'); } }, T.termName(t));
+        onclick: function () { H3A.store.set('term', T.saveTerm(root.H3A_LESSONS || [], t)); ctx.go('#/'); } }, T.termName(t));
     })));
     var shown = T.ofTerm(all, term);
     if (!shown.length) main.appendChild(h('p', { class: 'term-empty' }, T.termName(term) + '的課準備中'));

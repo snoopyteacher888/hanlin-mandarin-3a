@@ -62,3 +62,18 @@ test('speech kept when offline', async () => {
   await api.submitSpeech({ id: 's1' });
   assert.equal(st.get('speechbox', []).length, 1);
 });
+
+/* 老師還沒更新後台時，三下（B 開頭）的紀錄會被舊後台以「bad lesson」退回：先留著，後台更新後再送，不能弄丟 */
+test('records refused for an unknown lesson wait and are sent after the backend is updated', async () => {
+  const st = store.make(null); let updated = false; const got = [];
+  const api = make({ fetch: async (u, i) => { const b = JSON.parse(i.body), r = b.record || b.speech;
+    if (!updated && /^B/.test(r.lesson)) return okResp({ error: 'BAD_RECORD', detail: 'bad lesson' });
+    got.push(r.id); return okResp({ ok: true }); }, store: st, url: 'u' });
+  await api.submit({ id: 'b1', lesson: 'B01' }); await api.submit({ id: 'a1', lesson: 'L01' });
+  await api.flush();
+  assert.deepEqual(got, ['a1'], '三上的照送，三下的不擋住後面');
+  assert.deepEqual(st.get('rejected', []), [], '不能丟到 rejected');
+  updated = true; await api.flush();
+  assert.deepEqual(got, ['a1', 'b1']);
+  assert.equal(api.pending(), 0);
+});
