@@ -1520,3 +1520,12 @@ html.zhuyin .zy-only { display: inline-block; font-size: 2em; line-height: 1; ve
 .take-pick { flex: 1; display: flex; align-items: center; gap: 8px; text-align: left; font: inherit; background: #fff; border: 2px solid #e6dccf; border-radius: 12px; padding: 6px 10px; cursor: pointer; color: inherit; }
 .said-take.picked .take-pick { border-color: var(--brand); background: #fff6ea; }
 .take-mark { font-size: .8em; }
+
+/* 首頁選學期（老師要求：三上、三下同一個網站，首頁切換） */
+.term-tabs { display: flex; justify-content: center; gap: 14px; margin: 0 0 18px; flex-wrap: nowrap; }
+.term-tab { min-width: 120px; min-height: 52px; padding: 8px 30px; border-radius: 999px; border: 3px solid var(--brand); background: var(--surface);
+  color: var(--brand); font: inherit; font-size: 1.3em; font-weight: 700; cursor: pointer; }
+.term-tab.is-on { background: var(--brand); color: var(--brand-ink); }
+.term-tab:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.term-empty { text-align: center; font-size: 1.2em; color: var(--ink-soft); margin: 24px 0; }
+@media (max-width: 420px) { .term-tab { min-width: 0; padding: 8px 22px; } }

@@ -40,3 +40,59 @@ test('old L06 links still work', () => withServer({}, async () => {
   await p.waitForSelector('.lc-card');
   assert.deepEqual(errs, []);
 }));
+
+/* ===== 首頁「三上｜三下」 ===== */
+const cards = p => p.$$eval('.lesson-card', x => x.map(c => c.dataset.lesson));
+test('first visit with no B lessons shows 三上', () => withServer({}, async () => {
+  const { p, errs } = await open('#/');
+  await p.waitForSelector('.term-tab[data-term="1"].is-on');
+  assert.equal((await cards(p)).length, 12);
+  assert.equal(await p.textContent('.title.brand'), '翰林國語三年級');
+  assert.equal(await p.title(), '國語三年級學習樂園');
+  await p.click('.term-tab[data-term="2"]');
+  await p.waitForSelector('.term-tab[data-term="2"].is-on');
+  assert.equal(await p.textContent('.term-empty'), '三下的課準備中');
+  assert.equal((await cards(p)).length, 0);
+  assert.deepEqual(errs, []);
+}));
+
+test('first visit with an open B lesson shows 三下, choice is remembered', () => withServer({ termB: true }, async () => {
+  const { p, errs } = await open('#/');
+  await p.waitForSelector('.term-tab[data-term="2"].is-on');
+  assert.equal(await p.getAttribute('.term-tab[data-term="2"]', 'aria-pressed'), 'true');
+  assert.deepEqual(await cards(p), ['B01']);
+  assert.match(await p.textContent('[data-lesson="B01"]'), /第 1 課.*測試下學期/);
+  await p.click('.term-tab[data-term="1"]');
+  await p.waitForSelector('.term-tab[data-term="1"].is-on');
+  assert.equal((await cards(p)).length, 12);
+  /* 重新打開網站（第一次進首頁會先問「你是誰」，所以從課次頁進來再回首頁） */
+  await p.goto(BASE + '#/L01'); await p.reload(); await p.waitForSelector('.lc-card');
+  await p.evaluate(() => { location.hash = '#/'; }); await p.waitForSelector('.lesson-card');
+  assert.equal(await p.evaluate(() => H3A.store.get('term')), 1);
+  await p.waitForSelector('.term-tab[data-term="1"].is-on');
+  await p.click('[data-lesson="L03"]');
+  await p.waitForFunction(() => location.hash === '#/L03');
+  assert.deepEqual(errs, []);
+}));
+
+/* 已經在用的裝置：三上、三下各自的星星（恐龍食物）都在，不會互蓋 */
+test('old progress survives', () => withServer({ termB: true }, async () => {
+  const { p } = await open('#/L01');
+  await p.evaluate(() => { H3A.session.saveStars('bear', 'L01', 'vocab', 3); H3A.session.saveStars('bear', 'B01', 'vocab', 1); });
+  await p.reload(); await p.waitForSelector('.lc-card');
+  const lit = () => p.$$eval('.lc-card', cs => { const c = cs.find(x => x.querySelector('[data-activity="vocab"]')); return c.querySelectorAll('.food.on').length; });
+  assert.equal(await lit(), 3);
+  await p.evaluate(() => { location.hash = '#/B01'; }); await p.waitForSelector('[data-activity="vocab"]');
+  await p.waitForFunction(() => /測試下學期/.test(document.querySelector('.topbar .title').textContent));
+  assert.equal(await lit(), 1);
+}));
+
+test('feedback badge still on the right card', () => withServer({ termB: true }, async srv => {
+  srv.speech.push({ id: 'sp-b1', ts: new Date().toISOString(), student: 'bear', place: 'home', lesson: 'B01', activity: 'sentence', qid: 'v-玻璃',
+    prompt: '用玻璃說一句話', said: '窗戶是玻璃做的', status: 'ok', teacherNote: '很好', gradedAt: new Date().toISOString() });
+  const { p } = await open('#/');
+  await p.waitForSelector('.lesson-card[data-lesson="B01"] .fb-badge >> text=老師已批改');
+  await p.click('.term-tab[data-term="1"]'); await p.waitForSelector('.term-tab[data-term="1"].is-on');
+  await p.waitForTimeout(300);
+  assert.equal(await p.$$eval('.lesson-card .fb-badge', x => x.length), 0);
+}));
