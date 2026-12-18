@@ -3,7 +3,7 @@
   var H3A = root.H3A; var h = H3A.ui.h;
   H3A.pages = H3A.pages || {};
   var NAMES = { read: '聽課文', readaloud: '朗讀課文', map: '課文地圖', quiz: '理解提問', review: '錯題複習', test: '單元測驗', hanzi: '認識生字', vocab: '學會語詞', charword: '生字語詞', sentence: '用語詞造句', challenge: '語詞挑戰', idiom: '生字變成語', similar: '形近字', fix: '改錯字', listen: '聽聽看',
-    phrase: '短語短句', pattern: '句型', rhetoric: '修辭小偵探', feedback: '老師的批改', redo: '句型修改' };
+    phrase: '短語短句', pattern: '句型', rhetoric: '修辭小偵探', feedback: '老師的批改', redo: '句型修改', team: '團隊競賽' };
   H3A.pages.activityTitle = function (a) { return NAMES[a] || ''; };
   /* 目前看的學期：這次打開網站時點過的，馬上照點的顯示（就算三下還沒有課，也要看得到「準備中」）；
      下次打開網站才照預設規則（H3A.terms.defaultTerm，選過但沒有課的學期不算數）。恐龍頁也用這兩個 */
