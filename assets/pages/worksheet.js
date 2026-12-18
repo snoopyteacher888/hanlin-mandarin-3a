@@ -72,21 +72,20 @@
     return li;
   }
 
-  /* 標題加上年級（老師要求：同時印不同年級同一課才不會搞混）；年級從網頁標題「國語六上學習樂園」取出 */
-  function gradeName() { var m = /國語(.)上|國語(.)下/.exec(document.title || ''); return m ? (m[1] || m[2]) + '年級' : ''; }
+  /* 標題加上年級（老師要求：同時印不同年級同一課才不會搞混）；三上、三下同一個網站，年級和學期從課次編號算出來 */
+  function gradeName(meta) { return H3A.terms.gradeTerm(meta.id); }
   function titleText(meta) {
-    var g = gradeName();
-    return (g ? g + '　' : '') + '第 ' + parseInt(meta.id.slice(1), 10) + ' 課　' + meta.title + '　學輔班學習單';
+    return gradeName(meta) + '　第 ' + H3A.terms.lessonNo(meta.id) + ' 課　' + meta.title + '　學輔班學習單';
   }
   /* 標題：課名維持原本大小，年級、第幾課、學輔班學習單縮小，加注音時才不會擠到第二行（老師要求） */
   function titleNode(meta, tail) {
-    var g = gradeName(), sm = function (t) { return h('span', { class: 'ws-title-sm' }, t); };
-    return h('h1', { class: 'ws-title' }, sm((g ? g + '　' : '') + '第 ' + parseInt(meta.id.slice(1), 10) + ' 課　'),
+    var g = gradeName(meta), sm = function (t) { return h('span', { class: 'ws-title-sm' }, t); };
+    return h('h1', { class: 'ws-title' }, sm(g + '　第 ' + H3A.terms.lessonNo(meta.id) + ' 課　'),
       h('span', { class: 'ws-title-main' }, meta.title), sm('　學輔班學習單' + (tail || '')));
   }
   function paper(meta, sections, opts) {
     var zyOn = !!opts.zhuyin; /* 下面題目裡的 opts 是選項，先記下來 */
-    var n = parseInt(meta.id.slice(1), 10), vert = !!opts.vert;
+    var n = H3A.terms.lessonNo(meta.id), vert = !!opts.vert;
     var sheet = h('div', { class: 'ws-sheet' },
       /* 可以選擇不印標題（老師要求） */
       opts.title === false ? null : titleNode(meta),
@@ -340,7 +339,13 @@
       var avail = H3A.worksheet.available(words(), state.lesson, { makeword: (root.H3A_CONFIG || {}).worksheetMakeword });
       if (!state.keys) state.keys = avail.map(function (s) { return s.key; });
       var select = h('select', { class: 'ws-lesson', onchange: function (e) { state.id = e.target.value; state.keys = null; state.seed = 1; load(); } },
-        list.map(function (l) { return h('option', { value: l.id, selected: l.id === state.id }, '第 ' + parseInt(l.id.slice(1), 10) + ' 課 ' + l.title); }));
+        /* 課次分三上、三下兩組（老師要求：同一個網站放兩個學期） */
+        [1, 2].map(function (t) {
+          var ls = H3A.terms.ofTerm(list, t);
+          return ls.length ? h('optgroup', { label: H3A.terms.termName(t) }, ls.map(function (l) {
+            return h('option', { value: l.id, selected: l.id === state.id }, '第 ' + H3A.terms.lessonNo(l.id) + ' 課 ' + l.title);
+          })) : null;
+        }));
       function check(label, on, flip, extra) {
         return h('label', { class: 'ws-check' }, h('input', Object.assign({ type: 'checkbox', checked: on, onchange: function (e) { flip(e.target.checked); draw(); } }, extra || {})), label);
       }

@@ -151,3 +151,44 @@ test('home roams dinos from both terms', () => withServer({ termB: true }, async
   await p.waitForSelector('.roam-dino');
   assert.equal(await p.$$eval('.roam-dino', x => x.length), 2);
 }));
+
+/* ===== 學習單分學期 ===== */
+const plain = t => t.replace(/[\uDB40-\uDBFF][\uDC00-\uDFFF]/g, '');
+async function sheet(p, id) {
+  await p.evaluate(id => { location.hash = '#/worksheet/' + id; }, id);
+  await p.waitForFunction(id => { const s = document.querySelector('.ws-lesson'); return s && s.value === id && document.querySelector('.ws-title'); }, id);
+  return plain(await p.innerText('.ws-title'));
+}
+test('worksheet title says the term', () => withServer({ termB: true }, async () => {
+  const { p, errs } = await open('#/L01');
+  assert.match(await sheet(p, 'L01'), /^三年級上學期\s*第 1 課/);
+  const b = await sheet(p, 'B01');
+  assert.match(b, /^三年級下學期\s*第 1 課/); assert.match(b, /測試下學期/);
+  assert.deepEqual(errs, []);
+}));
+test('lesson select is grouped by term', () => withServer({ termB: true }, async () => {
+  const { p } = await open('#/L01'); await sheet(p, 'L01');
+  assert.deepEqual(await p.$$eval('.ws-lesson optgroup', x => x.map(g => g.label)), ['三上', '三下']);
+}));
+test('lesson select has only 三上 without B lessons', () => withServer({}, async () => {
+  const { p } = await open('#/L01'); await sheet(p, 'L01');
+  assert.deepEqual(await p.$$eval('.ws-lesson optgroup', x => x.map(g => g.label)), ['三上']);
+}));
+test('title fits one line with zhuyin', () => withServer({ termB: true }, async () => {
+  const { p } = await open('#/L01'); await sheet(p, 'L10');
+  await p.locator('.ws-check', { hasText: '印注音' }).locator('input').check();
+  /* 數標題排成幾行：每個字的位置，直書看左右、橫式看上下，相差超過 15px 就是另一行 */
+  const lines = () => p.evaluate(() => {
+    const t = document.querySelector('.ws-title'), v = getComputedStyle(t).writingMode.startsWith('vertical');
+    const pos = [], w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) for (let k = 0; k < n.length; k++) {
+      if (!n.data[k].trim()) continue;
+      const r = document.createRange(); r.setStart(n, k); r.setEnd(n, k + 1); const b = r.getBoundingClientRect();
+      if (b.width) pos.push(v ? b.left + b.width / 2 : b.top + b.height / 2);
+    }
+    pos.sort((a, b) => a - b);
+    return pos.filter((x, i) => i === 0 || x - pos[i - 1] > 15).length;
+  });
+  await p.waitForTimeout(300);
+  assert.equal(await lines(), 1, '直書標題換行了');
+}));
