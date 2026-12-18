@@ -20,7 +20,7 @@ function validateRecord(r) {
   if (typeof r.id !== 'string' || !r.id || r.id.length > 64) return 'bad id';
   if (typeof r.student !== 'string' || !r.student || r.student.length > 20) return 'bad student';
   if (typeof r.activity !== 'string' || !/^[a-z]{2,12}$/.test(r.activity)) return 'bad activity';
-  if (typeof r.lesson !== 'string' || !/^L\d{2}$/.test(r.lesson)) return 'bad lesson';
+  if (typeof r.lesson !== 'string' || !/^[LB]\d{2}$/.test(r.lesson)) return 'bad lesson';
   if (r.place !== 'home' && r.place !== 'school') return 'bad place';
   if (!Array.isArray(r.items) || r.items.length > 50) return 'bad items';
   if (JSON.stringify(r).length > 20000) return 'too large';
@@ -119,7 +119,7 @@ function validateSpeech(r) {
   if (typeof r.id !== 'string' || !r.id || r.id.length > 64) return 'bad id';
   if (typeof r.student !== 'string' || !r.student || r.student.length > 20) return 'bad student';
   if (typeof r.activity !== 'string' || !/^[a-z]{2,12}$/.test(r.activity)) return 'bad activity';
-  if (typeof r.lesson !== 'string' || !/^L\d{2}$/.test(r.lesson)) return 'bad lesson';
+  if (typeof r.lesson !== 'string' || !/^[LB]\d{2}$/.test(r.lesson)) return 'bad lesson';
   if (r.place !== 'home' && r.place !== 'school') return 'bad place';
   if (typeof r.qid !== 'string' || !r.qid || r.qid.length > 20) return 'bad qid';
   if (typeof r.prompt !== 'string' || r.prompt.length > 200) return 'bad prompt';

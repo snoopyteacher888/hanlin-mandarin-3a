@@ -101,3 +101,11 @@ test('pets: validate, upsert keeps newer, list by season', () => {
   assert.equal(B.upsertPets(rows, Object.assign({}, ok, { season: 2 })).index, -1);
   assert.deepEqual(B.petsList([['bear', 1, '{}', 3], ['bear', 2, '{"a":1}', 4], ['', 1, '', 0]], 2), [{ student: 'bear', data: '{"a":1}', ts: 4 }]);
 });
+
+/* 三下的課次編號（B01…）也要收；其他字母不收 */
+test('records and speech accept 三下 lesson ids', () => {
+  assert.equal(B.validateRecord(rec({ lesson: 'B01' })), null);
+  assert.equal(B.validateRecord(rec({ lesson: 'X01' })), 'bad lesson');
+  assert.equal(B.validateSpeech(sp({ lesson: 'B01' })), null);
+  assert.equal(B.validateSpeech(sp({ lesson: 'X01' })), 'bad lesson');
+});

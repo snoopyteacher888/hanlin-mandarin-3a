@@ -43,16 +43,22 @@ function start(port, opts = {}) {
     }
     let file = url.pathname === '/' ? '/index.html' : url.pathname;
     /* 公開課文：測試預設不給（沿用加密的第 6 課測試流程），opts.publicText 才給 */
-    if (/^\/data\/lesson\d\d\.text\.js$/.test(file) && !opts.publicText) { res.statusCode = 404; return res.end('not found'); }
+    if (/^\/data\/lessonB?\d\d\.text\.js$/.test(file) && !opts.publicText) { res.statusCode = 404; return res.end('not found'); }
     /* encFiles：本機預覽時換成真的課文（加密檔只放在 scratchpad，不進 repo） */
     if (opts.encFiles && opts.encFiles[file]) { res.setHeader('Content-Type', TYPES['.js']); return fs.createReadStream(opts.encFiles[file]).pipe(res); }
     if (file === '/data/lesson06.enc.js') { if (opts.encFile) { res.setHeader('Content-Type', TYPES['.js']); return fs.createReadStream(opts.encFile).pipe(res); } file = '/tests/fixtures/fake06.enc.js'; }
     /* openLessons：測試還沒公開的課次（例如做到一半的第 7 課） */
-    if (file === '/data/lessons.js' && opts.openLessons) {
+    /* termB：多一課虛構的三下第 1 課（B01）；'closed' 時這一課還沒開放 */
+    if (file === '/data/lessons.js' && (opts.openLessons || opts.termB)) {
       res.setHeader('Content-Type', TYPES['.js']);
       let src = fs.readFileSync(path.join(ROOT, 'data/lessons.js'), 'utf8');
-      opts.openLessons.forEach(id => { src = src.replace(new RegExp("(id: '" + id + "'[^}]*open: )false"), '$1true'); });
+      (opts.openLessons || []).forEach(id => { src = src.replace(new RegExp("(id: '" + id + "'[^}]*open: )false"), '$1true'); });
+      if (opts.termB) src = src.replace(/\s*\];\s*$/, ",\n  { id: 'B01', title: '測試下學期', open: " + (opts.termB !== 'closed') + " }\n];\n");
       return res.end(src);
+    }
+    if (file === '/data/lessonB01.words.js' && opts.termB) {
+      res.setHeader('Content-Type', TYPES['.js']);
+      return res.end('window.H3A_WORDS=window.H3A_WORDS||{};window.H3A_WORDS.B01=' + JSON.stringify(require('../fixtures/words.fake.js')) + ';');
     }
     if (file === '/config.js') { res.setHeader('Content-Type', TYPES['.js']); return res.end(`window.H3A_CONFIG = { backendUrl: '${opts.backend === false ? '' : `http://localhost:${port}/fake-backend`}' };`); }
     const full = path.join(ROOT, decodeURIComponent(file));

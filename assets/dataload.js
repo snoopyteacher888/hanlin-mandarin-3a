@@ -21,9 +21,9 @@
   /* 一課的字詞資料；下載失敗（網路不穩）等一下再試一次，還是不行就當作沒有 */
   function words(id) {
     if (have(id)) return Promise.resolve(have(id));
-    if (!/^L\d\d$/.test(id || '')) return Promise.resolve(null);
+    if (!H3A.terms.isLessonId(id)) return Promise.resolve(null);
     if (pending[id]) return pending[id];
-    var src = 'data/lesson' + id.slice(1) + '.words.js' + (V ? '?v=' + V : '');
+    var src = 'data/' + H3A.terms.fileBase(id) + '.words.js' + (V ? '?v=' + V : '');
     pending[id] = loadScript(src).catch(function () {
       return new Promise(function (r) { setTimeout(r, 800); }).then(function () { return loadScript(src + (V ? '&' : '?') + 'retry=1'); });
     }).then(function () { return have(id) || null; }, function () { delete pending[id]; return null; });
@@ -33,15 +33,15 @@
   var pendingText = {}, pendingEnc = {};
   function text(id) {
     if (root.H3A_TEXT && root.H3A_TEXT[id]) return Promise.resolve(root.H3A_TEXT[id]);
-    if (!/^L\d\d$/.test(id || '')) return Promise.resolve(null);
-    if (!pendingText[id]) pendingText[id] = loadScript('data/lesson' + id.slice(1) + '.text.js' + (V ? '?v=' + V : ''))
+    if (!H3A.terms.isLessonId(id)) return Promise.resolve(null);
+    if (!pendingText[id]) pendingText[id] = loadScript('data/' + H3A.terms.fileBase(id) + '.text.js' + (V ? '?v=' + V : ''))
       .then(function () { return (root.H3A_TEXT && root.H3A_TEXT[id]) || null; }, function () { return null; });
     return pendingText[id];
   }
   function enc(id) {
     if (root.ENC && root.ENC[id]) return Promise.resolve(root.ENC[id]);
-    if (!/^L\d\d$/.test(id || '')) return Promise.resolve(null);
-    if (!pendingEnc[id]) pendingEnc[id] = loadScript('data/lesson' + id.slice(1) + '.enc.js?t=' + Math.floor(Date.now() / 600000))
+    if (!H3A.terms.isLessonId(id)) return Promise.resolve(null);
+    if (!pendingEnc[id]) pendingEnc[id] = loadScript('data/' + H3A.terms.fileBase(id) + '.enc.js?t=' + Math.floor(Date.now() / 600000))
       .then(function () { return (root.ENC && root.ENC[id]) || null; }, function () { delete pendingEnc[id]; return null; });
     return pendingEnc[id];
   }
