@@ -70,7 +70,10 @@
       return;
     }
     var meta = lessonMeta(p[0]);
-    if (!meta || !meta.open) { go('#/'); return; }
+    /* 老師預覽還沒開放的課：網址加 ?preview=1，這個分頁之後都看得到（學生首頁照樣看不到） */
+    if (parsed.params && parsed.params.preview) { try { root.sessionStorage.setItem('h3a.preview', '1'); } catch (e) {} }
+    var preview = false; try { preview = root.sessionStorage.getItem('h3a.preview') === '1'; } catch (e) {}
+    if (!meta || !(meta.open || preview)) { go('#/'); return; }
     var activity = p[1] || null;
     if (activity && ACTIVITIES.indexOf(activity) < 0) { go('#/' + meta.id); return; }
 

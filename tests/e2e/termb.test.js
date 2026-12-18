@@ -240,3 +240,19 @@ test('tapping an empty 三下 shows 準備中 now, next visit is back on 三上'
   await p.waitForSelector('.term-tab[data-term="1"].is-on');
   assert.equal((await cards(p)).length, 12);
 }));
+
+/* 真的三下第 1 課：還沒開放，首頁看不到；老師用 ?preview=1 預覽，練習頁也進得去 */
+test('real B01: closed for students, teacher preview opens it', () => withServer({ realB: true, publicText: true }, async () => {
+  const { p, errs } = await open('#/');
+  await p.waitForSelector('.lesson-card');
+  await p.evaluate(() => { location.hash = '#/B01'; });
+  await p.waitForFunction(() => location.hash === '#/');
+  await p.evaluate(() => { location.hash = '#/B01?preview=1'; });
+  await p.waitForSelector('[data-activity="vocab"]');
+  assert.match(await p.textContent('.topbar .title'), /第 1 課 拔不起來的筆/);
+  await p.evaluate(() => { location.hash = '#/B01/vocab'; });
+  await p.waitForFunction(() => /^#\/B01\/vocab/.test(location.hash));
+  await p.waitForTimeout(300);
+  assert.match(await p.evaluate(() => location.hash), /^#\/B01\/vocab/);
+  assert.deepEqual(errs, []);
+}));

@@ -50,9 +50,11 @@ function start(port, opts = {}) {
     if (file === '/data/lesson06.enc.js') { if (opts.encFile) { res.setHeader('Content-Type', TYPES['.js']); return fs.createReadStream(opts.encFile).pipe(res); } file = '/tests/fixtures/fake06.enc.js'; }
     /* openLessons：測試還沒公開的課次（例如做到一半的第 7 課） */
     /* termB：多一課虛構的三下第 1 課（B01）；'closed' 時這一課還沒開放 */
-    if (file === '/data/lessons.js' && (opts.openLessons || opts.termB)) {
+    /* 測試用固定的課次：真的三下課（B01…）預設拿掉，opts.realB 才留著 */
+    if (file === '/data/lessons.js') {
       res.setHeader('Content-Type', TYPES['.js']);
       let src = fs.readFileSync(path.join(ROOT, 'data/lessons.js'), 'utf8');
+      if (!opts.realB) src = src.replace(/\n\s*\/\*[^\n]*\*\/(?=\n\s*\{ id: 'B)/g, '').replace(/,?\n\s*\{ id: 'B\d\d'[^}]*\}/g, '');
       (opts.openLessons || []).forEach(id => { src = src.replace(new RegExp("(id: '" + id + "'[^}]*open: )false"), '$1true'); });
       if (opts.termB) src = src.replace(/\s*\];\s*$/, ",\n  { id: 'B01', title: '測試下學期', open: " + (opts.termB !== 'closed') + " }\n];\n");
       return res.end(src);

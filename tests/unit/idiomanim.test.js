@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
 global.window = global;
-const ids = fs.readdirSync(path.join(__dirname, '../../data')).map(f => (f.match(/^lesson(\d\d)\.words\.js$/) || [])[1]).filter(Boolean);
+const ids = fs.readdirSync(path.join(__dirname, '../../data')).map(f => (f.match(/^lesson(B?\d\d)\.words\.js$/) || [])[1]).filter(Boolean);
 const ACTS = ['in', 'out', 'mv', 'jump', 'shake', 'wig', 'bob', 'pop', 'spin', 'grow', 'bow', 'fall'];
 const BG = ['room', 'school', 'park', 'home', 'sky', 'night', 'farm', 'sea', 'snow', 'desk'];
 
