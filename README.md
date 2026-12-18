@@ -1,4 +1,4 @@
-# 國語三上學習樂園（翰林版）
+# 國語三年級學習樂園（翰林版）
 
 資源班國語輔助教材。第一版：第 6 課〈小鉛筆大學問〉閱讀理解（聽課文、課文地圖、理解提問、錯題複習、單元測驗），附老師設定、老師後台（Google Apps Script）與課文加密。
 
@@ -9,6 +9,7 @@
 ## 結構
 - `index.html`：依序載入所有 `<script>`（沒有打包工具）
 - `assets/core/`：純邏輯，UMD，可在 Node 測試
+- `assets/core/terms.js`：課次編號（`L01`… 三上、`B01`… 三下，首頁切換學期）；三下資料檔是 `data/lessonB01.*.js`
 - `assets/ui/`、`assets/pages/`：畫面
 - `data/`：課次清單、全站鹽值、加密的課次資料（`lessonXX.enc.js`，由老師用加密工具產生）
 - `backend/Code.gs`：老師貼到 Google Apps Script 的後端

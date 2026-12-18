@@ -102,6 +102,14 @@ test('pets: validate, upsert keeps newer, list by season', () => {
   assert.deepEqual(B.petsList([['bear', 1, '{}', 3], ['bear', 2, '{"a":1}', 4], ['', 1, '', 0]], 2), [{ student: 'bear', data: '{"a":1}', ts: 4 }]);
 });
 
+/* 三下的課次編號（B01…）也要收；其他字母不收 */
+test('records and speech accept 三下 lesson ids', () => {
+  assert.equal(B.validateRecord(rec({ lesson: 'B01' })), null);
+  assert.equal(B.validateRecord(rec({ lesson: 'X01' })), 'bad lesson');
+  assert.equal(B.validateSpeech(sp({ lesson: 'B01' })), null);
+  assert.equal(B.validateSpeech(sp({ lesson: 'X01' })), 'bad lesson');
+});
+
 /* 團隊競賽：全班每一題的答錯率（不含名字） */
 test('classStats counts first-try per question, no names', () => {
   const rows = [

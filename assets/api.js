@@ -23,17 +23,25 @@
       }).then(function (r) { return r.json(); });
     }
     function outbox() { return o.store.get('outbox', []); }
-    function pending() { return outbox().length; }
+    function pending() { return outbox().length + o.store.get('outbox.held', []).length; }
     /* 一個佇列一個佇列送：作答紀錄（outbox → submit）、說說看的句子（speechbox → speech） */
     function drain(key, action, field) {
       var sent = 0;
       function box() { return o.store.get(key, []); }
       function drop(id) { o.store.set(key, box().filter(function (r) { return r.id !== id; })); }
+      /* 舊後台不認得的課次（例如還沒更新後台就開了三下）先放 held，每次送的時候再試一次，後台更新後就送得出去 */
+      var held = o.store.get(key + '.held', []);
+      if (held.length) { o.store.set(key, box().concat(held)); o.store.set(key + '.held', []); }
       function next() {
         var b = box();
         if (!b.length) return Promise.resolve(sent);
         var rec = b[0], body = {}; body[field] = rec;
         return call(action, body).then(function (res) {
+          if (res && res.error === 'BAD_RECORD' && res.detail === 'bad lesson') {
+            o.store.set(key + '.held', o.store.get(key + '.held', []).concat([rec]).slice(-200));
+            drop(rec.id);
+            return next();
+          }
           if (res && res.error === 'BAD_RECORD') {
             /* 後台不收的紀錄移到 rejected，不擋住後面的紀錄 */
             o.store.set('rejected', o.store.get('rejected', []).concat([rec]).slice(-50));

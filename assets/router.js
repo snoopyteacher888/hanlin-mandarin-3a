@@ -49,8 +49,8 @@
     var hasRoster = H3A.session.roster().length > 0;
     if (p[0] !== 'teacher' && p[0] !== 'settings' && p[0] !== 'who' && hasRoster &&
         ((first && !p.length) || (settings.mode === 'class' && !classOk))) { whoPage(render); return; }
-    if (!p.length) { /* 首頁上方只放橘色的「翰林國語三上」，放中間（老師要求） */
-      H3A.pages.home(shell({ title: '翰林國語三上', brand: true }), { go: go, settings: settings }); return; }
+    if (!p.length) { /* 首頁上方只放橘色的「翰林國語三年級」，放中間（老師要求）；三上、三下在首頁切換 */
+      H3A.pages.home(shell({ title: '翰林國語三年級', brand: true }), { go: go, settings: settings }); return; }
     if (p[0] === 'who') { whoPage(function () { go('#/'); }); return; }
     if (p[0] === 'worksheet') {
       var wsMain = shell({ back: '#/', title: '學習單印製' });

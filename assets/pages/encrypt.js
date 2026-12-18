@@ -125,7 +125,7 @@
           var errs = H3A.lessonschema.validateLesson(lesson);
           if (errs.length) throw new Error(f.name + '：原稿有問題：' + errs.slice(0, 5).join('；'));
           return keyP.then(function (key) { return H3A.cryptobox.encryptJson(lesson, key); }).then(function (box) {
-            return { name: 'lesson' + lesson.id.slice(1) + '.enc.js', text: H3A.cryptobox.toEncFile(lesson.id, box) };
+            return { name: H3A.terms.fileBase(lesson.id) + '.enc.js', text: H3A.cryptobox.toEncFile(lesson.id, box) };
           });
         });
         }));
