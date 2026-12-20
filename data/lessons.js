@@ -42,5 +42,6 @@ window.H3A_LESSONS = [
   { id: 'W02', title: '智救養馬人', open: false },
   { id: 'W03', title: '真正的「聰明」', open: false },
   { id: 'W04', title: '小記者，出動！', open: false },
-  { id: 'W05', title: '奇幻光芒的祕密', open: false }
+  { id: 'W05', title: '奇幻光芒的祕密', open: false },
+  { id: 'W06', title: '人「聲」就是戲', open: false }
 ];
