@@ -1044,7 +1044,7 @@
     if(n==='寅吃卯糧'){A.a.mother=O('👩',64);A.a.wallet[1]=41;A.a.wallet[2]=67;A.a.toy[2]=76}
     
     if(n==='死心塌地'){A.a.item[1]=29;A.s[1][1]=[nod('item'),mv('pal',63,57)];A.bg='school'}
-    if(n==='漸入佳境'){A.a.kid[1]=43}
+    if(n==='漸入佳境'&&A.a.kid){A.a.kid[1]=43}
     if(n==='水乳交融')A.a.m[1]=58
     if(n==='守口如瓶'){delete A.a.jar;delete A.feet.jar;A.a.friend=O('👦',12)}
     if(n==='魚目混珠')for(const d of Object.values(A.a))if(d[0]==='👁️')d[0]='⚪'

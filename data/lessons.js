@@ -24,5 +24,7 @@ window.H3A_LESSONS = [
   { id: 'B09', title: '就愛兩兩在一起', open: false },
   { id: 'B10', title: '飛行員和小王子', open: false },
   { id: 'B11', title: '畫龍點睛', open: false },
-  { id: 'B12', title: '掉進一個兔子洞', open: false }
+  { id: 'B12', title: '掉進一個兔子洞', open: false },
+  /* 四下（康軒）：S01、S02……，做好、老師檢查完再改成 open: true */
+  { id: 'S01', title: '一束鮮花', open: false }
 ];
