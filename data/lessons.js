@@ -29,5 +29,6 @@ window.H3A_LESSONS = [
   { id: 'S01', title: '一束鮮花', open: false },
   { id: 'S02', title: '心動不如行動', open: false },
   { id: 'S03', title: '選拔動物之星', open: false },
-  { id: 'S04', title: '米食飄香', open: false }
+  { id: 'S04', title: '米食飄香', open: false },
+  { id: 'S05', title: '讀書報告——藍色小洋裝', open: false }
 ];
