@@ -34,5 +34,6 @@ window.H3A_LESSONS = [
   { id: 'S06', title: '我愛鹿港', open: false },
   { id: 'S07', title: '未來的模樣', open: false },
   { id: 'S08', title: '動物老師的智慧', open: false },
-  { id: 'S09', title: '向太空出發', open: false }
+  { id: 'S09', title: '向太空出發', open: false },
+  { id: 'S10', title: '小青蛙想看海', open: false }
 ];
