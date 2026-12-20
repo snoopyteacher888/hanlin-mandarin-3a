@@ -45,5 +45,6 @@ window.H3A_LESSONS = [
   { id: 'W05', title: '奇幻光芒的祕密', open: false },
   { id: 'W06', title: '人「聲」就是戲', open: false },
   { id: 'W07', title: '題西林壁', open: false },
-  { id: 'W08', title: '海洋的殺手', open: false }
+  { id: 'W08', title: '海洋的殺手', open: false },
+  { id: 'W09', title: '你想做人魚嗎？', open: false }
 ];
