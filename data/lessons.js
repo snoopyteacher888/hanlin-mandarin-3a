@@ -47,5 +47,6 @@ window.H3A_LESSONS = [
   { id: 'W07', title: '題西林壁', open: false },
   { id: 'W08', title: '海洋的殺手', open: false },
   { id: 'W09', title: '你想做人魚嗎？', open: false },
-  { id: 'W10', title: '玉米人的奇蹟', open: false }
+  { id: 'W10', title: '玉米人的奇蹟', open: false },
+  { id: 'W11', title: '幸福的火苗', open: false }
 ];
