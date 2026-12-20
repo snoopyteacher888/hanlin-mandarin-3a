@@ -422,16 +422,16 @@
     pull(student, function () { H3A.router.render(); });
     var lessons = (root.H3A_LESSONS || []).filter(function (l) { return l.open; });
     var focus = ctx.params && ctx.params.l;
-    /* 三上、三下的恐龍不放在同一頁（老師要求：往下找太久）：上方切換學期，跟首頁是同一個選擇；
-       從某一課點進來就看那一課的學期；只有一個學期有課就不顯示切換 */
-    var T = H3A.terms, both = T.ofTerm(lessons, 1).length && T.ofTerm(lessons, 2).length;
-    var term = focus && T.isLessonId(focus) ? T.termOf(focus) : H3A.currentTerm();
-    if (!both) term = T.ofTerm(lessons, 2).length ? 2 : 1;
+    /* 各冊（三上、三下、四下……）的恐龍不放在同一頁（老師要求：往下找太久）：上方切換哪一冊，跟首頁是同一個選擇；
+       從某一課點進來就看那一課的學期；只有一冊有開放的課就不顯示切換 */
+    var T = H3A.terms, has = T.booksIn(lessons).filter(function (k) { return T.ofTerm(lessons, k).length; }), both = has.length > 1;
+    var term = focus && T.isLessonId(focus) ? T.bookOf(focus) : H3A.currentTerm();
+    if (has.indexOf(term) < 0) term = has.indexOf('B') >= 0 ? 'B' : has[0] || 'L';
     var shown = T.ofTerm(lessons, term), mine = load(student), part = {};
     shown.forEach(function (m) { if (mine[m.id]) part[m.id] = mine[m.id]; });
     var total = shown.length * P.PER_LESSON, grown = P.grownCount(part);
-    if (both) main.appendChild(h('div', { class: 'term-tabs pet-term-tabs', role: 'group', 'aria-label': '選學期' }, [1, 2].map(function (t) {
-      return h('button', { type: 'button', class: 'term-tab' + (t === term ? ' is-on' : ''), 'data-term': String(t), 'aria-pressed': t === term ? 'true' : 'false',
+    if (both) main.appendChild(h('div', { class: 'term-tabs pet-term-tabs', role: 'group', 'aria-label': '選學期' }, has.map(function (t) {
+      return h('button', { type: 'button', class: 'term-tab' + (t === term ? ' is-on' : ''), 'data-term': t, 'aria-pressed': t === term ? 'true' : 'false',
         onclick: function () { H3A.pickTerm(t); ctx.go('#/pets'); } }, T.termName(t));
     })));
     main.appendChild(h('div', { class: 'pet-top' },

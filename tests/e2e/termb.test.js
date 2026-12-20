@@ -45,12 +45,12 @@ test('old L06 links still work', () => withServer({}, async () => {
 const cards = p => p.$$eval('.lesson-card', x => x.map(c => c.dataset.lesson));
 test('first visit with no B lessons shows 三上', () => withServer({}, async () => {
   const { p, errs } = await open('#/');
-  await p.waitForSelector('.term-tab[data-term="1"].is-on');
+  await p.waitForSelector('.term-tab[data-term="L"].is-on');
   assert.equal((await cards(p)).length, 12);
   assert.equal(await p.textContent('.title.brand'), '翰林國語三年級');
   assert.equal(await p.title(), '國語三年級學習樂園');
-  await p.click('.term-tab[data-term="2"]');
-  await p.waitForSelector('.term-tab[data-term="2"].is-on');
+  await p.click('.term-tab[data-term="B"]');
+  await p.waitForSelector('.term-tab[data-term="B"].is-on');
   assert.equal(await p.textContent('.term-empty'), '三下的課準備中');
   assert.equal((await cards(p)).length, 0);
   assert.deepEqual(errs, []);
@@ -58,18 +58,18 @@ test('first visit with no B lessons shows 三上', () => withServer({}, async ()
 
 test('first visit with an open B lesson shows 三下, choice is remembered', () => withServer({ termB: true }, async () => {
   const { p, errs } = await open('#/');
-  await p.waitForSelector('.term-tab[data-term="2"].is-on');
-  assert.equal(await p.getAttribute('.term-tab[data-term="2"]', 'aria-pressed'), 'true');
+  await p.waitForSelector('.term-tab[data-term="B"].is-on');
+  assert.equal(await p.getAttribute('.term-tab[data-term="B"]', 'aria-pressed'), 'true');
   assert.deepEqual(await cards(p), ['B01']);
   assert.match(await p.textContent('[data-lesson="B01"]'), /第 1 課.*測試下學期/);
-  await p.click('.term-tab[data-term="1"]');
-  await p.waitForSelector('.term-tab[data-term="1"].is-on');
+  await p.click('.term-tab[data-term="L"]');
+  await p.waitForSelector('.term-tab[data-term="L"].is-on');
   assert.equal((await cards(p)).length, 12);
   /* 重新打開網站（第一次進首頁會先問「你是誰」，所以從課次頁進來再回首頁） */
   await p.goto(BASE + '#/L01'); await p.reload(); await p.waitForSelector('.lc-card');
   await p.evaluate(() => { location.hash = '#/'; }); await p.waitForSelector('.lesson-card');
-  assert.equal(await p.evaluate(() => H3A.store.get('term').t), 1);
-  await p.waitForSelector('.term-tab[data-term="1"].is-on');
+  assert.equal(await p.evaluate(() => H3A.store.get('term').t), 'L');
+  await p.waitForSelector('.term-tab[data-term="L"].is-on');
   await p.click('[data-lesson="L03"]');
   await p.waitForFunction(() => location.hash === '#/L03');
   assert.deepEqual(errs, []);
@@ -92,7 +92,7 @@ test('feedback badge still on the right card', () => withServer({ termB: true },
     prompt: '用玻璃說一句話', said: '窗戶是玻璃做的', status: 'ok', teacherNote: '很好', gradedAt: new Date().toISOString() });
   const { p } = await open('#/');
   await p.waitForSelector('.lesson-card[data-lesson="B01"] .fb-badge >> text=老師已批改');
-  await p.click('.term-tab[data-term="1"]'); await p.waitForSelector('.term-tab[data-term="1"].is-on');
+  await p.click('.term-tab[data-term="L"]'); await p.waitForSelector('.term-tab[data-term="L"].is-on');
   await p.waitForTimeout(300);
   assert.equal(await p.$$eval('.lesson-card .fb-badge', x => x.length), 0);
 }));
@@ -117,22 +117,22 @@ test('pets page shows one term at a time', () => withServer({ termB: true }, asy
   const { p, errs } = await open('#/L01');
   await setPets(p, 'bear', { L01: [40, 0, 0], B01: [40, 40, 0] });
   await p.evaluate(() => { location.hash = '#/pets'; });
-  await p.waitForSelector('.pet-term-tabs .term-tab[data-term="2"].is-on');
+  await p.waitForSelector('.pet-term-tabs .term-tab[data-term="B"].is-on');
   assert.deepEqual(await petIds(p), ['pets-B01']);
   assert.match(await p.textContent('.pet-count'), /三下已經養大 2 \/ 3 隻/);
-  await p.click('.pet-term-tabs .term-tab[data-term="1"]');
-  await p.waitForSelector('.pet-term-tabs .term-tab[data-term="1"].is-on');
+  await p.click('.pet-term-tabs .term-tab[data-term="L"]');
+  await p.waitForSelector('.pet-term-tabs .term-tab[data-term="L"].is-on');
   assert.equal((await petIds(p)).length, 12); assert.equal((await petIds(p))[0], 'pets-L01');
   assert.match(await p.textContent('.pet-count'), /三上已經養大 1 \/ 36 隻/);
   /* 跟首頁是同一個選擇 */
-  assert.equal(await p.evaluate(() => H3A.store.get('term').t), 1);
+  assert.equal(await p.evaluate(() => H3A.store.get('term').t), 'L');
   assert.deepEqual(errs, []);
 }));
 
 test('opening dinos from a lesson shows that lesson\'s term', () => withServer({ termB: true }, async () => {
   const { p } = await open('#/L01');
   await p.evaluate(() => { H3A.store.set('term', { t: 1, b: 1 }); location.hash = '#/pets/B01'; });
-  await p.waitForSelector('.pet-term-tabs .term-tab[data-term="2"].is-on');
+  await p.waitForSelector('.pet-term-tabs .term-tab[data-term="B"].is-on');
   assert.deepEqual(await petIds(p), ['pets-B01']);
 }));
 
@@ -218,14 +218,14 @@ test('teacher dashboard filters by term', () => withServer({ termB: true }, asyn
   const count = async n => p.waitForFunction(n => [...document.querySelectorAll('h2')].some(h => h.textContent === '作答紀錄（' + n + ' 筆）'), n);
   const term = p.locator('select[aria-label="學期"]');
   await term.waitFor();
-  assert.equal(await term.inputValue(), '2', '三下有開放的課：預設三下');
+  assert.equal(await term.inputValue(), 'B', '三下有開放的課：預設三下');
   await count(1);
   await term.selectOption(''); await count(2);
-  await term.selectOption('1'); await count(1);
-  await term.selectOption('2'); await count(1);
+  await term.selectOption('L'); await count(1);
+  await term.selectOption('B'); await count(1);
   await p.waitForSelector('.speech-q');
   assert.match(await p.textContent('.speech-q'), /^三下 第 1 課/);
-  await term.selectOption('1');
+  await term.selectOption('L');
   await p.waitForFunction(() => !document.querySelector('.speech-q'));
   assert.deepEqual(errs, []);
 }));
@@ -233,11 +233,11 @@ test('teacher dashboard filters by term', () => withServer({ termB: true }, asyn
 /* 檢查後修正：點了還沒有課的三下，這次看得到「準備中」；下次打開網站回到三上 */
 test('tapping an empty 三下 shows 準備中 now, next visit is back on 三上', () => withServer({}, async () => {
   const { p } = await open('#/');
-  await p.click('.term-tab[data-term="2"]');
+  await p.click('.term-tab[data-term="B"]');
   await p.waitForSelector('.term-empty');
   await p.goto(BASE + '#/L01'); await p.reload(); await p.waitForSelector('.lc-card');
   await p.evaluate(() => { location.hash = '#/'; });
-  await p.waitForSelector('.term-tab[data-term="1"].is-on');
+  await p.waitForSelector('.term-tab[data-term="L"].is-on');
   assert.equal((await cards(p)).length, 12);
 }));
 
