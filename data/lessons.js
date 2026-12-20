@@ -31,5 +31,6 @@ window.H3A_LESSONS = [
   { id: 'S03', title: '選拔動物之星', open: false },
   { id: 'S04', title: '米食飄香', open: false },
   { id: 'S05', title: '讀書報告——藍色小洋裝', open: false },
-  { id: 'S06', title: '我愛鹿港', open: false }
+  { id: 'S06', title: '我愛鹿港', open: false },
+  { id: 'S07', title: '未來的模樣', open: false }
 ];
