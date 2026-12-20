@@ -36,5 +36,6 @@ window.H3A_LESSONS = [
   { id: 'S08', title: '動物老師的智慧', open: false },
   { id: 'S09', title: '向太空出發', open: false },
   { id: 'S10', title: '小青蛙想看海', open: false },
-  { id: 'S11', title: '窗前的月光', open: false }
+  { id: 'S11', title: '窗前的月光', open: false },
+  { id: 'S12', title: '如來佛的手掌心', open: false }
 ];
