@@ -1014,7 +1014,7 @@
       A.s[1][0]='主人熱情地端茶招待客人。'
     }
     if(n==='伯仲之間')return scene('park',{a:O('👧',14,51,12),b:O('👦',14,78,11),flag:O('🏁',81,42,11)},[[mv('a',30,51),mv('b',31,78)],[mv('a',60,51),mv('b',56,78)],[mv('a',89,51),mv('b',89,78)],[nod('b'),nod('a')]],orig,field)
-    if(n==='夜以繼日'){
+    if(n==='夜以繼日'&&A.a.crane){
       A.back=road;delete A.a.ham;delete A.a.road;A.a.worker=O('👨',44,63,13);A.a.crane[2]=54;A.s[1][1].push(bow('worker'));A.s[2][1].push(bow('worker'))
     }
     if(n==='賓至如歸'||n==='搖尾乞憐')delete A.a.sign

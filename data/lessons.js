@@ -26,5 +26,6 @@ window.H3A_LESSONS = [
   { id: 'B11', title: '畫龍點睛', open: false },
   { id: 'B12', title: '掉進一個兔子洞', open: false },
   /* 四下（康軒）：S01、S02……，做好、老師檢查完再改成 open: true */
-  { id: 'S01', title: '一束鮮花', open: false }
+  { id: 'S01', title: '一束鮮花', open: false },
+  { id: 'S02', title: '心動不如行動', open: false }
 ];
