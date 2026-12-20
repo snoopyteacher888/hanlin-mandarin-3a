@@ -28,5 +28,6 @@ window.H3A_LESSONS = [
   /* 四下（康軒）：S01、S02……，做好、老師檢查完再改成 open: true */
   { id: 'S01', title: '一束鮮花', open: false },
   { id: 'S02', title: '心動不如行動', open: false },
-  { id: 'S03', title: '選拔動物之星', open: false }
+  { id: 'S03', title: '選拔動物之星', open: false },
+  { id: 'S04', title: '米食飄香', open: false }
 ];
