@@ -49,5 +49,6 @@ window.H3A_LESSONS = [
   { id: 'W09', title: '你想做人魚嗎？', open: false },
   { id: 'W10', title: '玉米人的奇蹟', open: false },
   { id: 'W11', title: '幸福的火苗', open: false },
-  { id: 'W12', title: '神農嘗百草', open: false }
+  { id: 'W12', title: '神農嘗百草', open: false },
+  { id: 'X01', title: '馬達加斯加，出發！', open: false }
 ];
