@@ -40,5 +40,6 @@ window.H3A_LESSONS = [
   { id: 'S12', title: '如來佛的手掌心', open: false },
   { id: 'W01', title: '你會怎麼回答？', open: false },
   { id: 'W02', title: '智救養馬人', open: false },
-  { id: 'W03', title: '真正的「聰明」', open: false }
+  { id: 'W03', title: '真正的「聰明」', open: false },
+  { id: 'W04', title: '小記者，出動！', open: false }
 ];
