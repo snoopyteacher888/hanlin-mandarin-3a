@@ -65,5 +65,6 @@ window.H3A_LESSONS = [
   /* 二下（翰林）：E01、E02……，做好、老師檢查完再改成 open: true */
   { id: 'E01', title: '種子旅行真奇妙', open: false },
   { id: 'E02', title: '小水滴愛上探險', open: false },
-  { id: 'E03', title: '紫斑蝶向北飛', open: false }
+  { id: 'E03', title: '紫斑蝶向北飛', open: false },
+  { id: 'E04', title: '一場雨', open: false }
 ];
