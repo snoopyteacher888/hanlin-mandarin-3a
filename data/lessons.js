@@ -59,5 +59,6 @@ window.H3A_LESSONS = [
   { id: 'X07', title: '一個晴朗的早晨', open: false },
   { id: 'X08', title: '我的少年夢', open: false },
   { id: 'X09', title: '如何張開追夢的翅膀', open: false },
-  { id: 'X10', title: '成為人生的開拓者', open: false }
+  { id: 'X10', title: '成為人生的開拓者', open: false },
+  { id: 'X11', title: '愛上太魯閣的四個理由', open: false }
 ];
