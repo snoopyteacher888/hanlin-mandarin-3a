@@ -57,5 +57,6 @@ window.H3A_LESSONS = [
   { id: 'X05', title: '蚵鄉風情', open: false },
   { id: 'X06', title: '童年•夏日•棉花糖', open: false },
   { id: 'X07', title: '一個晴朗的早晨', open: false },
-  { id: 'X08', title: '我的少年夢', open: false }
+  { id: 'X08', title: '我的少年夢', open: false },
+  { id: 'X09', title: '如何張開追夢的翅膀', open: false }
 ];
