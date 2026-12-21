@@ -55,5 +55,6 @@ window.H3A_LESSONS = [
   { id: 'X03', title: '走進太陽之城', open: false },
   { id: 'X04', title: '送友人', open: false },
   { id: 'X05', title: '蚵鄉風情', open: false },
-  { id: 'X06', title: '童年•夏日•棉花糖', open: false }
+  { id: 'X06', title: '童年•夏日•棉花糖', open: false },
+  { id: 'X07', title: '一個晴朗的早晨', open: false }
 ];
