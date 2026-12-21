@@ -51,5 +51,6 @@ window.H3A_LESSONS = [
   { id: 'W11', title: '幸福的火苗', open: false },
   { id: 'W12', title: '神農嘗百草', open: false },
   { id: 'X01', title: '馬達加斯加，出發！', open: false },
-  { id: 'X02', title: '沉睡的天空之城', open: false }
+  { id: 'X02', title: '沉睡的天空之城', open: false },
+  { id: 'X03', title: '走進太陽之城', open: false }
 ];
