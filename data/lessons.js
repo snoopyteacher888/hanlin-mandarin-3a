@@ -70,5 +70,6 @@ window.H3A_LESSONS = [
   { id: 'E05', title: '笑容回來了', open: false },
   { id: 'E06', title: '好好的說話', open: false },
   { id: 'E07', title: '色彩變變變', open: false },
-  { id: 'E08', title: '孵蛋的男孩', open: false }
+  { id: 'E08', title: '孵蛋的男孩', open: false },
+  { id: 'E09', title: '點亮世界的人', open: false }
 ];
