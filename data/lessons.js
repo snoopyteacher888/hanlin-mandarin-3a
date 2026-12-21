@@ -68,5 +68,6 @@ window.H3A_LESSONS = [
   { id: 'E03', title: '紫斑蝶向北飛', open: false },
   { id: 'E04', title: '一場雨', open: false },
   { id: 'E05', title: '笑容回來了', open: false },
-  { id: 'E06', title: '好好的說話', open: false }
+  { id: 'E06', title: '好好的說話', open: false },
+  { id: 'E07', title: '色彩變變變', open: false }
 ];
