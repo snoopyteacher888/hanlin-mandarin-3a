@@ -142,6 +142,10 @@ test('pattern five steps finish', async () => {
   await say(p, '我就會穿外套');
   await p.waitForSelector('.feedback.ok');
   await next(p);
+  /* 後半句第 3 題 */
+  await say(p, W.pattern[0].half[2].model.replace(/。$/, ''));
+  await p.waitForSelector('.feedback.ok');
+  await next(p);
   /* 三次句型不對 → 老師教你 */
   for (let k = 0; k < 3; k++) { await say(p, '我喜歡運動'); await p.waitForTimeout(50); }
   await p.waitForSelector('.feedback.teach');
@@ -149,10 +153,14 @@ test('pattern five steps finish', async () => {
   await p.click('text=我懂了 ▶');
   await say(p, '只要我多運動，身體就會很強壯');
   await p.waitForSelector('.feedback.ok >> text=等老師批改');
+  await next(p);
+  /* 自己說第 2 句 */
+  await say(p, W.pattern[0].whole[1].model.replace(/。$/, ''));
+  await p.waitForSelector('.feedback.ok >> text=等老師批改');
   await p.click('text=看結果 ▶');
   await p.waitForSelector('.result');
   const rec = srv.posts.filter(x => x.action === 'submit').map(x => x.record).filter(r => r.activity === 'pattern').at(-1);
-  assert.equal(rec.items.length, 9);
+  assert.equal(rec.items.length, 11);
   assert.deepEqual(p.errors, []);
 });
 
