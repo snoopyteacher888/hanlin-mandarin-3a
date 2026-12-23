@@ -213,9 +213,9 @@
       var cur = fStu.value;
       H3A.ui.clear(fStu);
       fStu.appendChild(h('option', { value: '' }, '全部學生'));
-      fStu.appendChild(h('option', { value: 'class' }, '👨‍👩‍👧‍👦 全班'));
-      fStu.appendChild(h('option', { value: 'guest' }, '👤 訪客'));
-      roster.forEach(function (r) { fStu.appendChild(h('option', { value: r.id }, r.emoji + ' ' + r.name)); });
+      fStu.appendChild(h('option', { value: 'class' }, '全班'));
+      fStu.appendChild(h('option', { value: 'guest' }, '訪客'));
+      roster.forEach(function (r) { fStu.appendChild(h('option', { value: r.id }, r.name)); });
       fStu.value = cur;
       showRoster();
     }
@@ -264,7 +264,7 @@
         });
         var free = ANIMALS.filter(function (a) { return !rows.some(function (r) { return r.id === a[0]; }); });
         if (free.length) {
-          var pick = h('select', { class: 'big-select', 'aria-label': '新增動物' }, free.map(function (a) { return h('option', { value: a[0] }, a[1] + ' ' + a[2]); }));
+          var pick = h('select', { class: 'big-select', 'aria-label': '新增動物' }, free.map(function (a) { return h('option', { value: a[0] }, a[2]); }));
           list.appendChild(h('div', { class: 'form-row' }, pick, h('button', { type: 'button', class: 'btn-secondary', onclick: function () {
             var a = ANIMALS.filter(function (x) { return x[0] === pick.value; })[0]; rows.push({ id: a[0], emoji: a[1], name: a[2] }); draw();
           } }, '＋ 新增學生')));

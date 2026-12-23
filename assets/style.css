@@ -1495,8 +1495,8 @@ html.zhuyin .zy-only { display: inline-block; font-size: 2em; line-height: 1; ve
 .team-pick .picker-emoji { font-size: 2.2rem; }
 .team-pick[data-team="red"] { border-color: #d9463a; background: #fdecea; }
 .team-pick[data-team="blue"] { border-color: #2f6fc0; background: #e8f0fb; }
-.team-pick[data-team="red"]::after { content: "🔴 紅隊"; font-size: .85rem; font-weight: 700; color: #b2352b; }
-.team-pick[data-team="blue"]::after { content: "🔵 藍隊"; font-size: .85rem; font-weight: 700; color: #245aa0; }
+.team-pick[data-team="red"]::after { content: "紅隊"; padding-left: 1.2em; background: radial-gradient(circle at .5em 50%, #d9463a .42em, transparent .47em) no-repeat; font-size: .85rem; font-weight: 700; color: #b2352b; }
+.team-pick[data-team="blue"]::after { content: "藍隊"; padding-left: 1.2em; background: radial-gradient(circle at .5em 50%, #2f6fc0 .42em, transparent .47em) no-repeat; font-size: .85rem; font-weight: 700; color: #245aa0; }
 .team-setup-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
 .team-counts { width: 100%; text-align: center; font-weight: 700; font-size: 1.2rem; margin: 0; }
 .team-start:disabled { opacity: .45; cursor: not-allowed; }
@@ -1592,7 +1592,7 @@ html.zhuyin .zy-only { display: inline-block; font-size: 2em; line-height: 1; ve
 .team-brush.on { opacity: 1; transform: scale(1.08); box-shadow: 0 0 0 5px rgba(255, 210, 80, .6); }
 .team-brush.red.on { background: #fdecea; } .team-brush.blue.on { background: #e8f0fb; }
 .team-pick.chosen:not([data-team="red"]):not([data-team="blue"]) { border-color: #3a9b5c; background: #e9f7ee; }
-.team-pick.chosen:not([data-team="red"]):not([data-team="blue"])::after { content: "✔ 有來"; font-size: .85rem; font-weight: 700; color: #2d7a48; }
+.team-pick.chosen:not([data-team="red"]):not([data-team="blue"])::after { content: "✓ 有來"; font-size: .85rem; font-weight: 700; color: #2d7a48; }
 
 /* 跨年級競賽的一邊（iframe）：沒有上方列、填滿 */
 .vs-page { max-width: none; padding: 8px; }
