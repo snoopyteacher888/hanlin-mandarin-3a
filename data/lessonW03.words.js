@@ -78,7 +78,9 @@
     ],
     idioms: [
       { id: 'i-流連忘返', situationImg: 'id-beach-fun.png',
-        anim: { bg: 'sea', a: { kid: ['🧒', 40, 62, 14], ball: ['🏐', 60, 55, 11], sun: ['🌅', 80, 28, 14] },
+        anim: {
+          fix: { a: { dad: ['👨', 10, 58, 14], mom: ['👩', 24, 58, 14] }, s: { 2: [['jump', 'kid'], ['jump', 'dad'], ['jump', 'mom'], ['bob', 'ball']] } },
+          bg: 'sea', a: { kid: ['🧒', 40, 62, 14], ball: ['🏐', 60, 55, 11], sun: ['🌅', 80, 28, 14] },
           s: [['一家人到海邊玩。', [['in', 'kid'], ['pop', 'ball']]],
             ['他們玩沙、踢水，好開心。', [['jump', 'kid'], ['bob', 'ball']]],
             ['太陽下山了，還捨不得回家。', [['mv', 'sun', 80, 50]]]] },

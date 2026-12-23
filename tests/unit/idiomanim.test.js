@@ -32,3 +32,25 @@ for (const n of ids) {
     });
   }
 }
+
+/* anim.fix（讓畫面對得上旁白的補充，見 idiomanim.js 的 finish）：
+   換了背景就是整個重畫，沒寫到的角色和段落會空掉，所以每一段都要寫、角色都要列 */
+const FIX_ACTS = [...ACTS, 'shine', 'shoot', 'deliver', 'mood', 'up'];
+const MOODS = ['happy', 'sad', 'cry', 'angry', 'wow', 'tired', 'sleep', 'think'];
+for (const f of fs.readdirSync(path.join(__dirname, '../../data')).filter(f => /^lesson.*\.words\.js$/.test(f))) {
+  test(`idiom anim fix ${f}`, () => {
+    for (const x of require('../../data/' + f).idioms || []) {
+      const A = x.anim, F = A && A.fix; if (!F) continue;
+      if (F.bg) assert.ok(BG.includes(F.bg), x.idiom + ' 背景');
+      for (const [i, steps] of Object.entries(F.s || {})) {
+        assert.ok(+i >= 1 && +i <= A.s.length, x.idiom + ' 第' + i + '段');
+        for (const st of steps) {
+          assert.ok(FIX_ACTS.includes(st[0]), x.idiom + ' ' + st[0]);
+          if (st[0] === 'mood') assert.ok(MOODS.includes(st[2]), x.idiom + ' ' + st[2]);
+          if (F.bg) assert.ok((F.a || {})[st[1]], x.idiom + ' 換背景後沒有演員 ' + st[1]);
+        }
+      }
+      if (F.bg) A.s.forEach((s, i) => assert.ok(((F.s || {})[i + 1] || []).length, x.idiom + ' 換背景後第' + (i + 1) + '段是空的'));
+    }
+  });
+}

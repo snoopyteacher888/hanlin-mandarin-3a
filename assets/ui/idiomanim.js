@@ -60,6 +60,7 @@
   .ia-stage .ia-person .p-body,.ia-stage .ia-person .p-leg{transition:transform .55s ease-in-out}
   .ia-stage .ia-sit .p-body{animation:none!important;transform:translateY(27px)}
   .ia-stage .ia-sit .p-leg{animation:none!important;transform:translateY(27px) rotate(74deg)}
+  .ia-stage .ia-lie svg{transform:rotate(-82deg) translateX(-14%);transition:transform .6s ease-in-out}
   .ia-stage .ia-sit .p-leg path,.ia-stage .ia-sit .p-leg rect{transition:none}
   .ia-stage .ia-emote{position:absolute;z-index:5;pointer-events:none;filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 0 1px #fff)}
   .ia-stage .ia-emote svg{width:100%;height:100%;display:block}
@@ -98,7 +99,7 @@
     </g></g></svg>`
   }
   let sceneId=0
-  function landscape(bg){
+  function landscape(bg,ownMoon){
     const id='iaVista'+(++sceneId), night=bg==='night',ice=bg==='snow',sea=bg==='sea',farm=bg==='farm'
     const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
     const path=(d,c,o=1)=>`<path d="${d}" fill="${c}" opacity="${o}"/>`
@@ -119,7 +120,7 @@
       return group(x,y,.6+(i%4)*.26,tuft)+(i%3?blossom(x+6,y-9,.5+i%3*.27,['white','#ffe478','#ff9286'][i%3]):'')
     })
     let view=box(0,0,640,360,paint('sky'))
-    if(night)view+=repeat(53,i=>dot(i*211%640,i*103%170,1+i%3*.47,'#ffefd2'))+dot(530,57,31,'#fff3ba')+dot(542,47,28,'#4d4472')
+    if(night)view+=repeat(53,i=>dot(i*211%640,i*103%170,1+i%3*.47,'#ffefd2'))+(ownMoon?'':dot(530,57,31,'#fff3ba')+dot(542,47,28,'#4d4472'))
     else view+='<g class="drift">'+group(-36,39,1.34,cloud)+group(193,14,.63,cloud)+group(410,54,1.12,cloud)+group(560,5,.67,cloud)+'</g>'
     if(bg==='sky')view+=group(-60,271,2.4,cloud)+group(380,302,2.8,cloud)
     else if(sea){
@@ -1123,12 +1124,14 @@
   }
   /* 表情和小動作：依照每一段旁白的字，換上合適的表情，再加一個配合心情的小動作和頭上的小符號（！？♪…），
      讓同一個人在不同段落有不同的樣子（老師回報：動作、表情太單一） */
-  const MOODS=[['cry',/哭|流淚|眼淚|淚汪汪|傷心/],['angry',/生氣|氣呼呼|發脾氣|罵|兇|吵架|不服氣/],['wow',/嚇|驚|吃驚|愣住|沒想到|竟然|突然|居然|大叫|哇|原來|撞|天啊|不得了/],
-    ['tired',/累|喘|流汗|滿頭大汗|熱得|好熱|撐不住|精疲力盡/],['sad',/難過|失望|擔心|後悔|嘆氣|著急|心急|害怕|委屈|孤單|可憐|不好意思|丟臉|慌|不見|找不到|弄丟|生病|痛|受傷|迷路|再也沒有|等了好久|枯|破了|壞了|輸/],
-    ['sleep',/睡著|打瞌睡|睡覺|呼呼大睡/],['happy',/開心|高興|笑|快樂|喜歡|得意|滿意|興奮|好棒|謝謝|成功|歡呼|拍手|稱讚|誇|終於|好吃|好香|甜|放心|鬆了一口氣|輕鬆|漂亮|好看|氣質|讚|贏|好玩|舒服|健康|進步|厲害|感動|溫暖|一起玩/],
-    ['think',/想一想|想了想|想出|想到|心想|猜|奇怪|疑惑|怎麼辦|為什麼|好像|是不是|仔細|研究|發現/]]
+  const MOODS=[['cry',/哭|流淚|眼淚|淚汪汪|傷心/],['angry',/生氣|氣呼呼|發脾氣|罵|兇|吵架|不服氣/],['wow',/嚇|張大嘴巴|看呆|驚|吃驚|愣住|沒想到|竟然|突然|居然|大叫|哇|原來|撞|天啊|不得了/],
+    ['tired',/累|喘|大口吸氣|沒有力氣|搬不動|流汗|滿頭大汗|熱得|好熱(?!鬧|烈)|撐不住|精疲力盡/],['sad',/難過|緊張|發抖|不安|擔驚|垂頭喪氣|不舒服|不開心|不太開心|不高興|不太高興|不滿|冒冷汗|失望|擔心|後悔|嘆氣|著急|心急|害怕|委屈|孤單|可憐|不好意思|丟臉|慌|不見|找不到|弄丟|生病|痛(?!痛?快)|受傷|迷路|再也沒有|等了好久|枯|破了|壞了|輸/],
+    ['sleep',/睡著|瞌睡|睡覺|做夢|都睡了|呼呼大睡/],['happy',/開心|高興|笑|快樂|喜歡|得意|滿意|興奮|好棒|謝謝|成功|歡呼|拍手|稱讚|誇|終於|好吃|好香|甜|放心|鬆了一口氣|輕鬆|漂亮|好看|氣質|讚|贏|好玩|舒服|健康|進步|厲害|感動|溫暖|一起玩|好美|第一名|冠軍|痛快|好起來|好熱烈|好熱鬧|太好了/],
+    ['think',/想一想|想了想|想出|想到|心想|猜|奇怪|疑惑|怎麼辦|為什麼|好像|是不是|仔細|研究|發現|不懂|不明白|糊塗|一頭霧水|猜不透|不知道/]]
   const LIVE=/👨|👩|🧑|🧒|👦|👧|👴|👵|🧓|👶|👮|👸|🤴|🙋|🙅|🏃|🐇|🐰|🐶|🐕|🐱|🐈|🐒|🐵|🐔|🐓|🐣|🐥|🐤|🐦|🕊|🐧|🐸|🐟|🐠|🐮|🐄|🐷|🐖|🐑|🐐|🐴|🐎|🐘|🐭|🐁|🐯|🐅|🦁|🐻|🐼|🦊|🐺|🐢|🦆|🦢|🐝|🐜|🕷|🦉|🐿|🦌|🐊|🐍|🦒|🦓|🐫/u
-  function moodOf(t){for(const [m,re] of MOODS)if(re.test(t))return m;return ''}
+  /* 「不再害怕」「一點也不緊張」不是害怕、緊張；先把否定的說法拿掉再判斷 */
+  const NOT=/(不再|不用|不會|一點也不|一點都不|沒有|沒|也不|不)(害怕|怕|擔心|生氣|緊張|覺得累|累|去睡覺|讓大家失望|哭)/g
+  function moodOf(t){t=t.replace(NOT,'');if(/開心|高興/.test(t)&&!/不(太|怎麼)?(開心|高興)|難過|哭/.test(t))return 'happy';for(const [m,re] of MOODS)if(re.test(t))return m;return ''}
   const EMOTE={
     wow:'<svg viewBox="0 0 40 40"><path d="M16 4h8l-2 21h-4z" fill="#f2b233" stroke="#6b3a1a" stroke-width="2.4" stroke-linejoin="round"/><circle cx="20" cy="32" r="3.6" fill="#f2b233" stroke="#6b3a1a" stroke-width="2.4"/></svg>',
     think:'<svg viewBox="0 0 40 40" fill="none" stroke="#3a86c8" stroke-width="5" stroke-linecap="round"><path d="M12 13q1-9 9-9t8 8q0 6-8 9v5"/><circle cx="21" cy="34" r="1.6" fill="#3a86c8"/></svg>',
@@ -1169,9 +1172,9 @@
   }
   function build(x) {
     x=H3A.ui.idiomEntry?H3A.ui.idiomEntry(x):x;
-    var A = review(x,arrange(x));
+    var A = finish(x,review(x,arrange(x)));
     var stage = h('div', { class: 'ia-stage ia-' + (A.bg || 'room'), role: 'img', 'aria-label': x.idiom + '的動畫' });
-    stage.innerHTML = landscape(A.bg)+(A.back||"")+A.decor;
+    stage.innerHTML = landscape(A.bg,Object.values(A.a).some(d=>d[0]==='🌙'))+(A.back||"")+A.decor;
     var cap = h('div', { class: 'ia-cap', 'aria-live': 'polite' });
     var end = h('div', { class: 'ia-end', hidden: true }, h('strong', {}, x.idiom), h('span', {}, x.meaning));
     var actors = {};
@@ -1203,7 +1206,7 @@
           stage.appendChild(o.el); }
         o.el.getAnimations && o.el.getAnimations().forEach(function (an) { an.cancel(); });
         if (o.el._mk) setMood(o, o.el._mk.mood);
-        o.el.classList.remove("stepping", "ia-sit"); o.x = d[1]; o.y = d[2];
+        o.el.classList.remove("stepping", "ia-sit", "ia-lie"); o.x = d[1]; o.y = d[2];
         o.flip = d.indexOf('f', 4) >= 4;
         o.el.style.left = o.x + '%'; o.el.style.top = o.y + '%';
         o.el.style.transform = 'translate(-50%, -50%)' + (o.flip ? ' scaleX(-1)' : '');
@@ -1238,6 +1241,7 @@
         case 'spin': return anim(el, [{ transform: b + ' rotate(0)' }, { transform: b + ' rotate(360deg)' }], 900);
         case 'bow': return anim(el, [{ transform: b }, { transform: b + ' rotate(18deg)' }, { transform: b + ' rotate(18deg)' }, { transform: b }], 1200);
         case 'fall': return anim(el, [{ transform: b }, { transform: b + ' rotate(85deg) translateX(20%)' }], 700, true);
+        case 'up': el.getAnimations().forEach(function (an) { an.cancel(); }); return anim(el, [{ transform: b + ' rotate(60deg)' }, { transform: b }], 500);
         case 'grow': return anim(el, [{ transform: b }, { transform: b + ' scale(' + (arg || 1.6) + ')' }], 700, true);
       }
       return Promise.resolve();
@@ -1252,13 +1256,21 @@
         chain = chain.then(function () {
           if (my !== token) return;
           cap.textContent = seg[0];
-          var mood=moodOf(seg[0]),talking=/「|說|問|叫|喊|告訴|回答|唸|念|唱/.test(seg[0]),busy=new Set((seg[1]||[]).filter(t=>t[0]!=='in'&&t[0]!=='out').map(t=>t[1]))
-          var involved=(seg[1]||[]).map(t=>t[1]).filter(k=>actors[k]&&actors[k].live),people=Object.keys(actors).filter(k=>actors[k].live&&(actors[k].el.style.opacity!=='0'||involved.includes(k)))
+          var mood=moodOf(seg[0]),talking=/「|說|問|叫|喊|告訴|回答|唸|念|唱/.test(seg[0]),busy=new Set((seg[1]||[]).filter(t=>!['in','out','mood'].includes(t[0])).map(t=>t[1]))
+          var involved=(seg[1]||[]).filter(t=>t[0]!=='mood').map(t=>t[1]).filter(k=>actors[k]&&actors[k].live),people=Object.keys(actors).filter(k=>actors[k].live&&(actors[k].el.style.opacity!=='0'||involved.includes(k)))
           /* 旁白說坐下就坐下、說站起來就站起來；說跳、跑、走、鞠躬，沒有別的動作的人就做一下（老師回報：說坐下卻沒坐，圖文不符） */
-          var pose=/站起|起身|站了起來|爬起來|起床/.test(seg[0])?'stand':/坐/.test(seg[0])?'sit':/跳/.test(seg[0])?'jump':/鞠躬|彎腰|低頭/.test(seg[0])?'bow':/跑|走|散步|趕/.test(seg[0])?'walk':''
+          var pose=/站起|起身|站了起來|爬起來|起床/.test(seg[0])?'stand':/坐(?!飛機|車|船|火車|公車|捷運)/.test(seg[0])?'sit':/跳/.test(seg[0])?'jump':/鞠躬|彎腰|低頭/.test(seg[0])?'bow':/跑|走|散步|趕/.test(seg[0])?'walk':''
           var leaving=new Set((seg[1]||[]).filter(t=>t[0]==='out').map(t=>t[1]))
           var who=[...new Set(involved.concat(people))].filter(k=>!leaving.has(k))
-          who.forEach(function(k,i){var o=actors[k];if(o.el._mk&&o.el._mk.fixed)return;if(o.el._mk)setMood(o,mood||o.el._mk.mood);setTimeout(function(){if(my!==token)return;if(mood)emote(stage,o,mood);if(o.el._mk&&(pose==='sit'||pose==='stand')){const sit=()=>{if(my===token)o.el.classList.toggle('ia-sit',pose==='sit')};paths.get(k)?paths.get(k).then(sit):sit()}if(!busy.has(k)){if(pose==='jump')act(['jump',k]);else if(pose==='bow')act(['bow',k]);else if(pose==='walk'&&o.el._mk&&!o.el.classList.contains('ia-sit')){o.el.classList.add('stepping');setTimeout(()=>{if(!busy.has(k))o.el.classList.remove('stepping')},1300);gesture(o,mood,talking,base(o))}else gesture(o,mood,talking,base(o))}},i*220+(involved.includes(k)?450:120))})
+          /* 旁白只講某個人的心情時，只有他變臉，旁邊的人不跟著難過、生氣；開心會一起開心 */
+          var focus=who.filter(k=>involved.includes(k)),together=!focus.length||/大家|他們|她們|牠們|兩個|兩人|三個|一起|互相|每個人|每一個人|全班|全家|同學們|我們|隊/.test(seg[0])
+          var feel={};(seg[1]||[]).forEach(t=>{if(t[0]==='mood')feel[t[1]]=t[2]})
+          var allMood=mood,allTalk=talking
+          /* 躺下就真的躺下，直到他又動起來 */
+          var lying=/躺/.test(seg[0])&&!/沒有躺|不躺/.test(seg[0])?(focus.length?focus:who).slice(0,1):[]
+          ;(seg[1]||[]).forEach(t=>{if(['mv','jump','bow','fall','bob'].includes(t[0])&&actors[t[1]]&&!lying.includes(t[1]))actors[t[1]].el.classList.remove('ia-lie')})
+          lying.forEach(k=>setTimeout(()=>{if(my===token)actors[k].el.classList.add('ia-lie')},700))
+          who.forEach(function(k,i){var o=actors[k];if(o.el.classList.contains('ia-lie'))return;var mine=together||focus.includes(k),mood=k in feel?feel[k]:mine||allMood==='happy'?allMood:'',talking=mine&&allTalk;if(o.el._mk&&o.el._mk.fixed)return;if(o.el._mk)setMood(o,mood||o.el._mk.mood);setTimeout(function(){if(my!==token)return;if(mood)emote(stage,o,mood);if(o.el._mk&&(pose==='sit'||pose==='stand')){const sit=()=>{if(my===token)o.el.classList.toggle('ia-sit',pose==='sit')};paths.get(k)?paths.get(k).then(sit):sit()}if(!busy.has(k)){if(pose==='jump')act(['jump',k]);else if(pose==='bow')act(['bow',k]);else if(pose==='walk'&&o.el._mk&&!o.el.classList.contains('ia-sit')){o.el.classList.add('stepping');setTimeout(()=>{if(!busy.has(k))o.el.classList.remove('stepping')},1300);gesture(o,mood,talking,base(o))}else gesture(o,mood,talking,base(o))}},i*220+(involved.includes(k)?450:120))})
           // 同一位演員要依序走完各段路，不同演員仍同步移動。
           const paths=new Map()
           var acts=(seg[1] || []).map(step=>{
@@ -1306,7 +1318,47 @@
       const tx=best?best[1]+(best[1]<me[1]?1:-1)*Math.min(10,(best[3]||12)*.6):Math.max(8,Math.min(92,me[1]+(me[1]>50?-12:12)))
       t[2]=[Math.round(tx),me[2],1000]
     }
+    appear(a,y.anim.s)
     return y
   }
+  /* 後來才登場的東西，一開始先藏起來（老師回報：圖文不符） */
+  function appear(a,s,only){
+    const seen=new Set()
+    ;(s||[]).forEach((seg,i)=>{
+      const add=[]
+      for(const t of seg[1]||[]){
+        const d=a[t[1]];if(!d||t[0]==='mood'||seen.has(t[1]))continue
+        seen.add(t[1])
+        if(i<1||d.slice(4).includes('h')||only&&!only.has(t[1]))continue
+        if(t[0]==='in'||t[0]==='pop'||t[0]==='deliver'){d.push('h');if(t[0]==='pop')add.push(['in',t[1]])}
+      }
+      if(add.length)seg[1]=add.concat(seg[1])
+    })
+  }
+  /* 課程資料的 anim.fix：排好版以後再補的角色和動作，讓畫面跟旁白對得起來。
+     bg：整個重畫背景；a：增加或換掉角色（null 是拿掉）；at：只換位置；s：{第幾段: 動作} */
+  function finish(x,A){
+    const f=x.anim.fix;if(!f)return A
+    const fix=JSON.parse(JSON.stringify(f))
+    if(fix.bg)A={bg:fix.bg,a:{},s:A.s.map(r=>[r[0],[]]),feet:{},front:new Set(),decor:'',back:''}
+    for(const [k,d] of Object.entries(fix.a||{})){delete A.feet[k];if(d)A.a[k]=d;else delete A.a[k]}
+    for(const [k,p] of Object.entries(fix.at||{}))if(A.a[k]){A.a[k][1]=p[0];A.a[k][2]=p[1];delete A.feet[k]}
+    for(const [i,steps] of Object.entries(fix.s||{}))if(A.s[i-1])A.s[i-1][1]=steps
+    A.s.forEach(r=>{r[1]=(r[1]||[]).filter(t=>A.a[t[1]])})
+    appear(A.a,A.s,new Set(Object.keys(fix.a||{}).filter(k=>fix.a[k])))
+    /* 還藏著就要做動作的，先讓他登場 */
+    const shown=new Set(Object.keys(A.a).filter(k=>!A.a[k].slice(4).includes('h')))
+    for(const r of A.s){
+      const add=[]
+      for(const t of r[1]){
+        if(['in','deliver'].includes(t[0]))shown.add(t[1])
+        else if(!['out','mood'].includes(t[0])&&!shown.has(t[1])&&!r[1].some(u=>u[1]===t[1]&&['in','deliver'].includes(u[0]))){add.push(['in',t[1]]);shown.add(t[1])}
+      }
+      r[1]=add.concat(r[1])
+    }
+    return A
+  }
   H3A.ui.idiomAnim = function (x) { return x && x.anim && x.anim.s ? build(tidy(x)) : null; };
+  /* 給自動檢查用：取得實際要演的角色和每一段動作（不畫畫面） */
+  H3A.ui.idiomPlan = function (x) { if (!x || !x.anim || !x.anim.s) return null; x = tidy(x); x = H3A.ui.idiomEntry ? H3A.ui.idiomEntry(x) : x; var A = finish(x, review(x, arrange(x))); return { bg: A.bg, a: A.a, s: A.s }; };
 })(this);
