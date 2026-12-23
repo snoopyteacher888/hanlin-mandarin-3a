@@ -11,6 +11,10 @@
   var SHIRTS = ['#E0603A', '#3A86C8', '#F2B233', '#5BAA5B', '#9A6BC4', '#E07AA8', '#2E9E9A'];
   var PANTS = ['#3B4A6B', '#6B4E3B', '#4A4A4A', '#2F5D8A'];
   var SKIN = '#FBD9B9', HAIR = '#4A3222', GREY = '#C9C9C9', INK = '#3A2A22';
+  Object.assign(KIND,{'👩‍🏫':'woman','👨‍🏫':'man','👨‍🌾':'man','🧑‍🌾':'man','👩‍🌾':'woman','👷':'man','🧑‍🎓':'teen','🧑‍🔬':'woman','👩‍🔬':'woman','🕵️':'man','🕵':'man','👨‍🎨':'man','👩‍🎨':'woman','💂':'man','🤷':'teen','⛹️':'boy','🤸':'girl','🚣':'man','🏇':'man','👫':'kid','🙏':'kid','👋':'kid','🧑‍🍳':'man','👨‍🍳':'man','👩‍🍳':'woman','👨‍⚕️':'man','👩‍⚕️':'woman','🧑‍💻':'teen','🧑‍🚀':'teen','🧑‍🎨':'woman','🧑‍🎤':'girl','🧑‍💼':'man','🧕':'woman','🙆':'girl','🙇':'boy','🧍':'teen','🚶':'teen'})
+  Object.assign(FACE,{'😮‍💨':'tired','😬':'sad','😌':'happy','😫':'tired','🤑':'happy','😀':'happy','😃':'happy','🤩':'happy','😉':'happy','😈':'smirk','😁':'happy','🙁':'sad','☹️':'sad','😖':'tired','😩':'tired','😪':'sleep','🥺':'sad','😯':'wow','🤗':'happy','😇':'happy','🥳':'happy','😜':'happy'})
+  /* 沒有自己畫的動物，先借長得像的；再沒有的才畫新的（兔子、羊、老鼠、青蛙、烏龜、蜜蜂） */
+  var ALIAS={'🐶':'🐕','🐩':'🐕','🐈':'🐱','🐈‍⬛':'🐱','🐮':'🐄','🐂':'🐄','🐃':'🐄','🐖':'🐷','🐗':'🐷','🐓':'🐔','🐥':'🐣','🐤':'🐣','🕊️':'🐦','🕊':'🐦','🦅':'🐦','🦜':'🐦','🦆':'🐦','🦢':'🐦','🐰':'🐇','🐐':'🐑','🐁':'🐭','🐀':'🐭','🐅':'🐯','🦁':'🐯','🐢':'🐢','🐊':'🐍','🦉':'🐦','🦚':'🐦'}
   function hash(k) { var n = 0; for (var i = 0; i < k.length; i++) n = (n * 31 + k.charCodeAt(i)) % 997; return n; }
   Object.assign(KIND,{'🧑‍🏫':'woman','🧑‍⚕️':'man','👮':'man','👸':'girl','🤴':'boy','🦹':'teen','🦸':'boy','🧑‍⚖️':'woman','🏃':'boy','🏃‍♀️':'girl','🙋':'girl','🙅':'boy','🏋️':'man','👤':'teen'})
   Object.assign(FACE,{'🙉':'ears','😤':'angry','😰':'sad','😱':'wow','😣':'tired','🤨':'think','😲':'wow','😅':'happy','🤫':'zip','🤧':'tired','🤒':'tired','😍':'happy','😞':'sad','😏':'smirk','😝':'happy','😕':'think','😆':'happy','🥶':'tired','🥺':'sad'})
@@ -51,6 +55,38 @@
   @media(prefers-reduced-motion:reduce){.ia-stage *{animation:none!important}}
   `
   document.head.appendChild(style)
+  /* 蠟筆繪本風格（參考 lemo-opuscar 的 Crayon Picture Book 畫法）：線條像蠟筆一樣微微抖動、色塊帶紙紋顆粒、整張像畫在米色圖畫紙上。
+     播放時每 0.15 秒換一張「重畫」的抖動（boil），停著時不換，不吃效能 */
+  const crayon=document.createElement('style')
+  crayon.textContent=`
+  .ia-stage{background:#fbf4e4;border:0;border-radius:8px;box-shadow:0 1px 0 #e6d7b8,0 3px 0 #efe3c9,0 8px 18px #5a3d1f26}
+  .ia-stage .ia-set{filter:url(#iaCrayon0)} .ia-stage .ia-actor svg{filter:url(#iaWob0)}
+  .ia-stage[data-boil="1"] .ia-set{filter:url(#iaCrayon1)} .ia-stage[data-boil="1"] .ia-actor svg{filter:url(#iaWob1)}
+  .ia-stage[data-boil="2"] .ia-set{filter:url(#iaCrayon2)} .ia-stage[data-boil="2"] .ia-actor svg{filter:url(#iaWob2)}
+  .ia-stage::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;mix-blend-mode:multiply;opacity:.4;
+    background:radial-gradient(ellipse at center,#0000 62%,#7a521e1f 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .22 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .ia-cap{background:#fffaf0;border-radius:10px;padding:4px 14px;box-shadow:inset 0 -2px 0 #f0e2c6}
+  .ia-cap:empty{background:none;box-shadow:none}
+  .ia-end{background:#fffaf0;border:2px dashed #e7c999}
+  .ia-stage .ia-emote{position:absolute;z-index:5;pointer-events:none;filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 0 1px #fff)}
+  .ia-stage .ia-emote svg{width:100%;height:100%;display:block}
+  @media(prefers-reduced-motion:reduce){.ia-stage[data-boil] .ia-set{filter:url(#iaCrayon0)} .ia-stage[data-boil] .ia-actor svg{filter:url(#iaWob0)}}
+  `
+  document.head.appendChild(crayon)
+  const crayonDefs=document.createElement('div')
+  crayonDefs.setAttribute('aria-hidden','true')
+  crayonDefs.style.cssText='position:absolute;width:0;height:0;overflow:hidden'
+  crayonDefs.innerHTML='<svg width="0" height="0"><defs>'+[3,17,41].map((seed,i)=>
+    `<filter id="iaCrayon${i}" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">`+
+    `<feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="${seed}" result="w"/>`+
+    `<feDisplacementMap in="SourceGraphic" in2="w" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d"/>`+
+    `<feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="${seed+5}" result="g"/>`+
+    `<feColorMatrix in="g" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 3.85" result="m"/>`+
+    `<feComposite in="d" in2="m" operator="in" result="t"/>`+
+    `<feComponentTransfer in="t"><feFuncR type="linear" slope="1.03"/><feFuncG type="linear" slope="1.02"/><feFuncB type="linear" slope=".96"/></feComponentTransfer>`+
+    `</filter>`+
+    `<filter id="iaWob${i}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="${seed}" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>`).join('')+'</defs></svg>'
+  ;(document.body?Promise.resolve():new Promise(r=>document.addEventListener('DOMContentLoaded',r))).then(()=>document.body.appendChild(crayonDefs))
   function person(kind,mood,shirt,pants){
     const long=/girl|woman|grandma/.test(kind),older=kind.startsWith('grand'),hair=older?'#a79ca9':long?'#583535':'#49312d'
     const worried=/sad|cry|tired|ears/.test(mood),sad=worried||mood==='angry',closed=/sleep|ears|tired/.test(mood)
@@ -579,6 +615,15 @@
     </svg>`
   }
   function detail(icon){
+    const A={
+      '🐇':'<g class="sway"><path d="M38 40Q24 4 35 3Q46 6 47 38M56 38Q60 4 72 6Q80 12 64 42" fill="#fff8f2"/><path d="M38 34Q31 12 36 9Q42 12 43 33M60 34Q65 13 70 13Q72 18 63 36" fill="#f8b9c6" stroke="none"/><ellipse cx="50" cy="74" rx="27" ry="22" fill="#fff8f2"/><circle cx="51" cy="48" r="17" fill="#fff8f2"/><circle cx="44" cy="46" r="2.6" fill="#342536" stroke="none"/><circle cx="58" cy="46" r="2.6" fill="#342536" stroke="none"/><path d="M48 54q3 3 6 0" fill="none" stroke-width="2.4"/><circle cx="40" cy="53" r="3.4" fill="#ffb1bd" stroke="none"/><circle cx="62" cy="53" r="3.4" fill="#ffb1bd" stroke="none"/><circle cx="77" cy="80" r="7" fill="#fff"/><ellipse cx="40" cy="95" rx="10" ry="4" fill="#fff8f2"/><ellipse cx="60" cy="95" rx="10" ry="4" fill="#fff8f2"/></g>',
+      '🐑':'<path d="M28 82V95M42 84V96M60 84V96M74 82V95" stroke-width="5"/><path d="M22 62Q10 50 24 42Q26 28 42 32Q50 20 62 30Q78 26 80 42Q94 50 82 64Q84 80 66 80Q52 90 38 80Q18 82 22 62Z" fill="#fffdf6"/><ellipse cx="22" cy="52" rx="13" ry="15" fill="#5b4a46"/><circle cx="18" cy="49" r="2.4" fill="#fff" stroke="none"/><path d="M13 42Q6 40 6 48" fill="#5b4a46"/><path d="M17 59q4 2 7 -1" fill="none" stroke="#fff" stroke-width="2"/>',
+      '🐭':'<circle cx="31" cy="33" r="15" fill="#c9c3cf"/><circle cx="69" cy="33" r="15" fill="#c9c3cf"/><circle cx="31" cy="33" r="8" fill="#f8b9c6" stroke="none"/><circle cx="69" cy="33" r="8" fill="#f8b9c6" stroke="none"/><path d="M80 86Q99 80 96 62" fill="none" stroke-width="3"/><ellipse cx="50" cy="66" rx="30" ry="27" fill="#c9c3cf"/><circle cx="41" cy="58" r="3" fill="#342536" stroke="none"/><circle cx="59" cy="58" r="3" fill="#342536" stroke="none"/><ellipse cx="50" cy="69" rx="5" ry="4" fill="#f27a97"/><path d="M30 68H14M31 74L16 79M70 68H86M69 74L84 79" stroke-width="1.8"/>',
+      '🐸':'<ellipse cx="50" cy="70" rx="38" ry="25" fill="#7cc35a"/><circle cx="31" cy="38" r="13" fill="#7cc35a"/><circle cx="69" cy="38" r="13" fill="#7cc35a"/><circle cx="31" cy="38" r="6.5" fill="#fff"/><circle cx="69" cy="38" r="6.5" fill="#fff"/><circle cx="32" cy="39" r="3.4" fill="#342536" stroke="none"/><circle cx="70" cy="39" r="3.4" fill="#342536" stroke="none"/><path d="M30 66Q50 80 70 66" fill="none"/><circle cx="24" cy="62" r="4" fill="#ffb1bd" stroke="none"/><circle cx="76" cy="62" r="4" fill="#ffb1bd" stroke="none"/><path d="M14 88Q24 82 34 92M86 88Q76 82 66 92" fill="#5da848"/>',
+      '🐢':'<ellipse cx="22" cy="80" rx="8" ry="6" fill="#9ed07b"/><ellipse cx="74" cy="82" rx="8" ry="6" fill="#9ed07b"/><path d="M84 64Q98 60 97 70Q96 78 84 74" fill="#9ed07b"/><circle cx="92" cy="66" r="2" fill="#342536" stroke="none"/><path d="M12 76Q14 38 48 36Q82 38 86 76Z" fill="#6fa64b"/><path d="M30 46L38 62 30 76M48 40V60M66 46L58 62 66 76M38 62H58" fill="none" stroke="#3e6f2d" stroke-width="2.6"/><path d="M8 76H90" stroke-width="4"/>',
+      '🐝':'<g class="wing"><ellipse cx="38" cy="30" rx="13" ry="18" fill="#e7f6ff" fill-opacity=".9" transform="rotate(-25 38 30)"/><ellipse cx="62" cy="30" rx="13" ry="18" fill="#e7f6ff" fill-opacity=".9" transform="rotate(25 62 30)"/></g><ellipse cx="50" cy="62" rx="32" ry="24" fill="#ffd23f"/><path d="M38 40V84M54 38V86" stroke="#342536" stroke-width="8"/><path d="M82 62l12 0" stroke-width="3"/><circle cx="24" cy="58" r="3" fill="#342536" stroke="none"/><path d="M22 68q4 3 7 0" fill="none" stroke-width="2"/><path d="M24 40Q20 26 12 26M30 38Q32 24 26 18" fill="none" stroke-width="2.4"/>'
+    }
+    if(A[icon])return '<svg viewBox="-3 -3 106 106" stroke="#342536" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">'+A[icon]+'</svg>'
     if(icon==='jug')return '<svg viewBox="0 0 100 100" stroke="#29595a" stroke-width="4"><path d="M32 42Q0 28 5 58Q7 80 36 74" fill="none"/><path d="M19 30H65V58L92 33 99 43 65 79V85H19Z" fill="#43a790"/><path d="M21 42H61" stroke="#88d6c4"/></svg>'
     if(icon==='lily')return '<svg viewBox="0 0 100 100"><ellipse cx="45" cy="86" rx="42" ry="8" fill="#45875e"/><path d="M46 87Q57 56 48 38" stroke="#33683e" stroke-width="4" fill="none"/><path d="M48 50Q19 49 10 23Q24 22 36 28Q34 11 50 2Q63 13 63 29Q80 21 90 22Q78 49 48 50" fill="#f17a9b" stroke="#b44572" stroke-width="2"/><path d="M50 48Q31 35 50 10Q68 35 50 48" fill="#ffdfec"/></svg>'
     if(icon==='nestling'||icon==='swallow')return wildBird(icon==='nestling')
@@ -606,17 +651,19 @@
     return drawing?'<svg viewBox="0 0 100 100" stroke="#38263a" stroke-width="3" stroke-linejoin="round">'+drawing+'</svg>':''
   }
   function figure(k,emoji,base){
+    emoji=ALIAS[emoji]||ALIAS[(emoji||'').replace(/\uFE0F/g,'')]||emoji
     const pic=tone(artwork(emoji),emoji)
     if(pic){const node=h('span',{class:'ia-actor ia-art','aria-hidden':'true'});node.innerHTML=pic;return node}
     if(!KIND[emoji]&&!FACE[emoji]){
-      const sign=h('span',{class:'ia-actor ia-art','aria-hidden':'true'})
-      sign.innerHTML=artwork('✨')
+      /* 還沒畫的東西：直接用表情符號，比顯示星星更看得懂 */
+      const sign=h('span',{class:'ia-actor','aria-hidden':'true'},emoji)
       sign.dataset.unknown=emoji
       return sign
     }
     const n=hash(k)+(k==="boy"||k==="pal"?3:0),kind=KIND[emoji]||KIND[base]||'kid'
     const el=h('span',{class:'ia-actor ia-person'+(kind==='baby'?' ia-baby':''),'aria-hidden':'true'})
     el.innerHTML=person(kind,FACE[emoji]||'',SHIRTS[n%SHIRTS.length],PANTS[n%PANTS.length])
+    el._mk={kind,shirt:SHIRTS[n%SHIRTS.length],pants:PANTS[n%PANTS.length],mood:FACE[emoji]||'',now:FACE[emoji]||'',fixed:!!FACE[emoji]}
     return el
   }
   // Keep each lesson's definition, practice questions and original data intact.
@@ -783,7 +830,7 @@
       if(!a[k])return
       a[k][2]=y;feet[k]={plate}
       for(const [,acts] of A.s)for(const t of acts||[])if(t[1]===k){
-        if(t[0]==='mv')t[2][1]=y
+        if(t[0]==='mv'&&t[2])t[2][1]=y
         if(['bob','jump','pop','wig','spin'].includes(t[0]))t[0]='shine'
       }
     }
@@ -824,7 +871,7 @@
         tables[name][2]+=' greens'
       }
       if(name==='出神入化'){delete a.eyes;A.s[3][1]=[['bow','gm']]}
-      if(name==='適可而止'){
+      if(name==='適可而止'&&a.ball&&A.s[3]){
         a.brother=['👦',15,60,14];front.add('brother');front.add('ball');a.ball[2]=82
         A.s[2][1]=[['out','game'],['in','stop']]
         A.s[3][1].push(['mv','brother',[68,60,1250]])
@@ -1096,6 +1143,52 @@
     })
     return A
   }
+  /* 表情和小動作：依照每一段旁白的字，換上合適的表情，再加一個配合心情的小動作和頭上的小符號（！？♪…），
+     讓同一個人在不同段落有不同的樣子（老師回報：動作、表情太單一） */
+  const MOODS=[['cry',/哭|流淚|眼淚|淚汪汪|傷心/],['angry',/生氣|氣呼呼|發脾氣|罵|兇|吵架|不服氣/],['wow',/嚇|驚|吃驚|愣住|沒想到|竟然|突然|居然|大叫|哇|原來|撞|天啊|不得了/],
+    ['tired',/累|喘|流汗|滿頭大汗|熱得|好熱|撐不住|精疲力盡/],['sad',/難過|失望|擔心|後悔|嘆氣|著急|心急|害怕|委屈|孤單|可憐|不好意思|丟臉|慌|不見|找不到|弄丟|生病|痛|受傷|迷路|再也沒有|等了好久|枯|破了|壞了|輸/],
+    ['sleep',/睡著|打瞌睡|睡覺|呼呼大睡/],['happy',/開心|高興|笑|快樂|喜歡|得意|滿意|興奮|好棒|謝謝|成功|歡呼|拍手|稱讚|誇|終於|好吃|好香|甜|放心|鬆了一口氣|輕鬆|漂亮|好看|氣質|讚|贏|好玩|舒服|健康|進步|厲害|感動|溫暖|一起玩/],
+    ['think',/想一想|想了想|想出|想到|心想|猜|奇怪|疑惑|怎麼辦|為什麼|好像|是不是|仔細|研究|發現/]]
+  const LIVE=/👨|👩|🧑|🧒|👦|👧|👴|👵|🧓|👶|👮|👸|🤴|🙋|🙅|🏃|🐇|🐰|🐶|🐕|🐱|🐈|🐒|🐵|🐔|🐓|🐣|🐥|🐤|🐦|🕊|🐧|🐸|🐟|🐠|🐮|🐄|🐷|🐖|🐑|🐐|🐴|🐎|🐘|🐭|🐁|🐯|🐅|🦁|🐻|🐼|🦊|🐺|🐢|🦆|🦢|🐝|🐜|🕷|🦉|🐿|🦌|🐊|🐍|🦒|🦓|🐫/u
+  function moodOf(t){for(const [m,re] of MOODS)if(re.test(t))return m;return ''}
+  const EMOTE={
+    wow:'<svg viewBox="0 0 40 40"><path d="M16 4h8l-2 21h-4z" fill="#f2b233" stroke="#6b3a1a" stroke-width="2.4" stroke-linejoin="round"/><circle cx="20" cy="32" r="3.6" fill="#f2b233" stroke="#6b3a1a" stroke-width="2.4"/></svg>',
+    think:'<svg viewBox="0 0 40 40" fill="none" stroke="#3a86c8" stroke-width="5" stroke-linecap="round"><path d="M12 13q1-9 9-9t8 8q0 6-8 9v5"/><circle cx="21" cy="34" r="1.6" fill="#3a86c8"/></svg>',
+    happy:'<svg viewBox="0 0 40 40"><path d="M16 30V8l16-4v20" fill="none" stroke="#e0603a" stroke-width="3.4" stroke-linejoin="round"/><ellipse cx="12" cy="30" rx="6" ry="4.6" fill="#e0603a"/><ellipse cx="28" cy="25" rx="6" ry="4.6" fill="#e0603a"/></svg>',
+    sad:'<svg viewBox="0 0 40 40"><path d="M20 4Q32 20 31 27a11 11 0 0 1-22 0Q8 20 20 4z" fill="#8fd0f2" stroke="#2f6f9a" stroke-width="2.4"/><path d="M15 26q0 4 4 5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    cry:'<svg viewBox="0 0 40 40"><path d="M20 4Q32 20 31 27a11 11 0 0 1-22 0Q8 20 20 4z" fill="#8fd0f2" stroke="#2f6f9a" stroke-width="2.4"/><path d="M15 26q0 4 4 5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    angry:'<svg viewBox="0 0 40 40" fill="none" stroke="#d8342a" stroke-width="4.4" stroke-linecap="round"><path d="M6 15q8 1 9-8M25 7q1 8 9 9M34 25q-8-1-9 8M15 33q-1-8-9-9"/></svg>',
+    tired:'<svg viewBox="0 0 40 40" fill="#8fd0f2" stroke="#2f6f9a" stroke-width="2"><path d="M12 6q7 9 6 14a6 6 0 0 1-12 0q0-5 6-14z"/><path d="M28 14q6 7 5 11a5 5 0 0 1-10 0q0-4 5-11z"/></svg>',
+    sleep:'<svg viewBox="0 0 40 40" fill="none" stroke="#6a5acd" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><path d="M6 8h12L6 22h12M24 22h9l-9 11h9"/></svg>'
+  }
+  function emote(stage,o,mood){
+    const svg=EMOTE[mood];if(!svg||!stage.isConnected)return
+    const size=parseFloat(o.el.style.fontSize)||60,sw=stage.clientWidth||480,sh=stage.clientHeight||270
+    const b=h('span',{class:'ia-emote','aria-hidden':'true'});b.innerHTML=svg
+    b.style.width=b.style.height=Math.round(size*.46)+'px'
+    const r=o.el.getBoundingClientRect(),st=stage.getBoundingClientRect(),bw=size*.46
+    b.style.left=Math.min(sw-bw,Math.max(0,r.left-st.left+r.width*(o.flip?.02:.72)))+'px';b.style.top=Math.max(0,r.top-st.top-bw*.45)+'px'
+    stage.appendChild(b)
+    const a=b.animate?b.animate([{opacity:0,transform:'translateY(6px) scale(.6) rotate(-8deg)'},{opacity:1,transform:'translateY(0) scale(1.08) rotate(4deg)',offset:.25},{opacity:1,transform:'translateY(-3px) scale(1) rotate(-3deg)',offset:.8},{opacity:0,transform:'translateY(-10px) scale(.9)'}],{duration:1900,easing:'ease-out'}):null
+    if(a)a.onfinish=()=>b.remove();else setTimeout(()=>b.remove(),1900)
+  }
+  /* 配合心情的身體小動作（只給這一段沒有別的動作的人，才不會打架） */
+  function gesture(o,mood,talking,b){
+    const el=o.el;if(!el.animate)return
+    const g={
+      happy:[[{transform:b},{transform:b+' translateY(-9%) rotate(-3deg)'},{transform:b+' translateY(0)'},{transform:b+' translateY(-6%) rotate(3deg)'},{transform:b}],1000],
+      wow:[[{transform:b},{transform:b+' translateY(-12%) scale(1.04)'},{transform:b+' translateY(-2%)'},{transform:b}],700],
+      sad:[[{transform:b},{transform:b+' translateY(2.5%) rotate(-3deg) scaleY(.97)'},{transform:b+' translateY(2.5%) rotate(-3deg) scaleY(.97)'},{transform:b}],1900],
+      cry:[[{transform:b},{transform:b+' translateX(-1.5%) translateY(2%)'},{transform:b+' translateX(1.5%) translateY(2%)'},{transform:b+' translateX(-1.5%) translateY(2%)'},{transform:b+' translateX(1.5%) translateY(2%)'},{transform:b}],1500],
+      angry:[[{transform:b},{transform:b+' translateX(-4%) rotate(-2deg)'},{transform:b+' translateX(4%) rotate(2deg)'},{transform:b+' translateX(-4%)'},{transform:b+' translateX(3%)'},{transform:b}],800],
+      think:[[{transform:b},{transform:b+' rotate(-6deg)'},{transform:b+' rotate(-6deg)'},{transform:b+' rotate(4deg)'},{transform:b}],2000],
+      tired:[[{transform:b},{transform:b+' rotate(4deg) translateY(2%)'},{transform:b+' rotate(-3deg) translateY(2%)'},{transform:b}],2000],
+      sleep:[[{transform:b},{transform:b+' rotate(7deg) translateY(2%)'},{transform:b+' rotate(7deg) translateY(2%)'},{transform:b}],2400],
+      nod:[[{transform:b},{transform:b+' rotate(-3deg) translateY(-1.5%)'},{transform:b},{transform:b+' rotate(3deg) translateY(-1.5%)'},{transform:b}],1300],
+      talk:[[{transform:b},{transform:b+' translateY(-2.5%) rotate(-2deg)'},{transform:b},{transform:b+' translateY(-2.5%) rotate(2deg)'},{transform:b},{transform:b+' translateY(-2%)'},{transform:b}],1500]
+    }[mood||(talking?'talk':'nod')]
+    if(g)el.animate(g[0],{duration:root.matchMedia?.('(prefers-reduced-motion: reduce)').matches?1:g[1],easing:'ease-in-out'})
+  }
   function build(x) {
     x=H3A.ui.idiomEntry?H3A.ui.idiomEntry(x):x;
     var A = review(x,arrange(x));
@@ -1104,6 +1197,7 @@
     var cap = h('div', { class: 'ia-cap', 'aria-live': 'polite' });
     var end = h('div', { class: 'ia-end', hidden: true }, h('strong', {}, x.idiom), h('span', {}, x.meaning));
     var actors = {};
+    function setMood(o,mood){const mk=o.el._mk;if(!mk||mk.fixed||mk.now===mood)return;mk.now=mood;o.el.innerHTML=person(mk.kind,mood,mk.shirt,mk.pants);o.fitted=false;place()}
     function place() {
       if(stage.isConnected)for(const [k,foot] of Object.entries(A.feet)){
         const o=actors[k],svg=o.el.querySelector('svg')
@@ -1126,15 +1220,18 @@
         var same = d.slice(4).filter(function (v) { return /^as:/.test(v); })[0];
         if (!o) { var ck = same ? same.slice(3) : k; o = actors[k] = { el: figure(ck, d[0], (A.a[ck] || [])[0]), size: d[3] }; if(o.el.classList.contains('ia-art') && (['shelf'].includes(d[0]) || (d[2]>=68 && /[🚗🏠🏡🚓🚚🚲🐕🧒🏪🌳🏫🏢🧸🍎📦]/u.test(d[0]))))o.el.classList.add('ia-floor');
           if(A.front.has(k))o.el.style.zIndex=3;
+          o.live=!!o.el._mk||LIVE.test(d[0]);
           if(A.feet[k])o.el.classList.remove('ia-floor');
           stage.appendChild(o.el); }
         o.el.getAnimations && o.el.getAnimations().forEach(function (an) { an.cancel(); });
+        if (o.el._mk) setMood(o, o.el._mk.mood);
         o.el.classList.remove("stepping"); o.x = d[1]; o.y = d[2];
         o.flip = d.indexOf('f', 4) >= 4;
         o.el.style.left = o.x + '%'; o.el.style.top = o.y + '%';
         o.el.style.transform = 'translate(-50%, -50%)' + (o.flip ? ' scaleX(-1)' : '');
         o.el.style.opacity = d.indexOf('h', 4) >= 4 ? '0' : '1';
       });
+      stage.querySelectorAll('.ia-emote').forEach(function (e) { e.remove(); });
       cap.textContent = ''; end.hidden = true;
       place();
     }
@@ -1148,6 +1245,7 @@
         case 'in': return anim(el, [{ opacity: 0, transform: b + ' scale(.94)' }, { opacity: 1, transform: b + ' scale(1)' }], 500, true).then(function () { if (run !== token) return; el.style.opacity = '1'; });
         case 'out': return anim(el, [{ opacity: 1 }, { opacity: 0 }], 500, true).then(function () { if (run !== token) return; el.style.opacity = '0'; });
         case 'mv':
+          if (!arg) arg = [Math.max(8, Math.min(92, o.x + (o.x > 50 ? -12 : 12))), o.y, 1000];
           var from = { left: o.x + '%', top: o.y + '%' }, to = { left: arg[0] + '%', top: arg[1] + '%' };
           o.x = arg[0]; o.y = arg[1];
           return anim(el, [from, to], arg[2] || 1200, true).then(function () { if (run !== token) return; el.classList.remove('stepping'); el.style.left = to.left; el.style.top = to.top; });
@@ -1165,8 +1263,10 @@
       return Promise.resolve();
     }
     var token = 0;
+    function boil(my){let i=0;const t=setInterval(()=>{if(my!==token||!stage.isConnected){clearInterval(t);stage.removeAttribute('data-boil');return}i=(i+1)%3;stage.setAttribute('data-boil',i)},150)}
     function play() {
       var my = ++token;
+      boil(my);
       reset();
       btn.textContent = '⏹ 停止';
       var chain = Promise.resolve();
@@ -1174,6 +1274,11 @@
         chain = chain.then(function () {
           if (my !== token) return;
           cap.textContent = seg[0];
+          var mood=moodOf(seg[0]),talking=/「|說|問|叫|喊|告訴|回答|唸|念|唱/.test(seg[0]),busy=new Set((seg[1]||[]).filter(t=>t[0]!=='in'&&t[0]!=='out').map(t=>t[1]))
+          var involved=(seg[1]||[]).map(t=>t[1]).filter(k=>actors[k]&&actors[k].live),people=Object.keys(actors).filter(k=>actors[k].live&&(actors[k].el.style.opacity!=='0'||involved.includes(k)))
+          var leaving=new Set((seg[1]||[]).filter(t=>t[0]==='out').map(t=>t[1]))
+          var who=[...new Set(involved.concat(people))].filter(k=>!leaving.has(k))
+          who.forEach(function(k,i){var o=actors[k];if(o.el._mk&&o.el._mk.fixed)return;if(o.el._mk)setMood(o,mood||o.el._mk.mood);setTimeout(function(){if(my!==token)return;if(mood)emote(stage,o,mood);if(!busy.has(k))gesture(o,mood,talking,base(o))},i*220+(involved.includes(k)?450:120))})
           // 同一位演員要依序走完各段路，不同演員仍同步移動。
           const paths=new Map()
           var acts=(seg[1] || []).map(step=>{
@@ -1190,9 +1295,9 @@
         if (my !== token) return;
         end.hidden = false; cap.textContent = '';
         return H3A.tts.speak(x.idiom + '。' + x.meaning);
-      }).then(function () { if (my === token) btn.textContent = '▶ 再看一次'; });
+      }).then(function () { if (my === token) { token++; stage.removeAttribute('data-boil'); btn.textContent = '▶ 再看一次'; } });
     }
-    function stop() { token++; H3A.tts.stop(); reset(); btn.textContent = '▶ 看動畫'; }
+    function stop() { token++; stage.removeAttribute('data-boil'); H3A.tts.stop(); reset(); btn.textContent = '▶ 看動畫'; }
     var btn = h('button', { type: 'button', class: 'btn-secondary ia-play', onclick: function () { if (btn.textContent === '⏹ 停止') stop(); else play(); } }, '▶ 看動畫');
     var box = h('div', { class: 'ia-box' }, stage, cap, end, btn);
     reset();
