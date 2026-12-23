@@ -641,7 +641,7 @@
     const n=hash(k)+(k==="boy"||k==="pal"?3:0),kind=KIND[emoji]||KIND[base]||'kid'
     const el=h('span',{class:'ia-actor ia-person'+(kind==='baby'?' ia-baby':''),'aria-hidden':'true'})
     el.innerHTML=person(kind,FACE[emoji]||'',SHIRTS[n%SHIRTS.length],PANTS[n%PANTS.length])
-    el._mk={kind,shirt:SHIRTS[n%SHIRTS.length],pants:PANTS[n%PANTS.length],mood:FACE[emoji]||'',now:FACE[emoji]||'',fixed:!!FACE[emoji]}
+    el._mk={kind,shirt:SHIRTS[n%SHIRTS.length],pants:PANTS[n%PANTS.length],mood:FACE[emoji]||'',now:FACE[emoji]||'',fixed:!!FACE[emoji]&&!!base&&base!==emoji}
     return el
   }
   // Keep each lesson's definition, practice questions and original data intact.
