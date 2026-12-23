@@ -55,42 +55,16 @@
   @media(prefers-reduced-motion:reduce){.ia-stage *{animation:none!important}}
   `
   document.head.appendChild(style)
-  /* 蠟筆繪本風格（參考 lemo-opuscar 的 Crayon Picture Book 畫法）：線條像蠟筆一樣微微抖動、色塊帶紙紋顆粒、整張像畫在米色圖畫紙上。
-     播放時每 0.15 秒換一張「重畫」的抖動（boil），停著時不換，不吃效能 */
-  const crayon=document.createElement('style')
-  crayon.textContent=`
-  .ia-stage{background:#fbf4e4;border:0;border-radius:8px;box-shadow:0 1px 0 #e6d7b8,0 3px 0 #efe3c9,0 8px 18px #5a3d1f26}
-  .ia-stage .ia-set{filter:url(#iaCrayon0)} .ia-stage .ia-actor svg{filter:url(#iaWob0)}
-  .ia-stage[data-boil="1"] .ia-set{filter:url(#iaCrayon1)} .ia-stage[data-boil="1"] .ia-actor svg{filter:url(#iaWob1)}
-  .ia-stage[data-boil="2"] .ia-set{filter:url(#iaCrayon2)} .ia-stage[data-boil="2"] .ia-actor svg{filter:url(#iaWob2)}
-  .ia-stage::after{content:"";position:absolute;inset:0;z-index:6;pointer-events:none;mix-blend-mode:multiply;opacity:.4;
-    background:radial-gradient(ellipse at center,#0000 62%,#7a521e1f 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .33 0 0 0 0 .22 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
-  .ia-cap{background:#fffaf0;border-radius:10px;padding:4px 14px;box-shadow:inset 0 -2px 0 #f0e2c6}
-  .ia-cap:empty{background:none;box-shadow:none}
-  .ia-end{background:#fffaf0;border:2px dashed #e7c999}
+  const extra=document.createElement('style')
+  extra.textContent=`
   .ia-stage .ia-person .p-body,.ia-stage .ia-person .p-leg{transition:transform .55s ease-in-out}
   .ia-stage .ia-sit .p-body{animation:none!important;transform:translateY(27px)}
   .ia-stage .ia-sit .p-leg{animation:none!important;transform:translateY(27px) rotate(74deg)}
   .ia-stage .ia-sit .p-leg path,.ia-stage .ia-sit .p-leg rect{transition:none}
   .ia-stage .ia-emote{position:absolute;z-index:5;pointer-events:none;filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 0 1px #fff)}
   .ia-stage .ia-emote svg{width:100%;height:100%;display:block}
-  @media(prefers-reduced-motion:reduce){.ia-stage[data-boil] .ia-set{filter:url(#iaCrayon0)} .ia-stage[data-boil] .ia-actor svg{filter:url(#iaWob0)}}
   `
-  document.head.appendChild(crayon)
-  const crayonDefs=document.createElement('div')
-  crayonDefs.setAttribute('aria-hidden','true')
-  crayonDefs.style.cssText='position:absolute;width:0;height:0;overflow:hidden'
-  crayonDefs.innerHTML='<svg width="0" height="0"><defs>'+[3,17,41].map((seed,i)=>
-    `<filter id="iaCrayon${i}" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">`+
-    `<feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="${seed}" result="w"/>`+
-    `<feDisplacementMap in="SourceGraphic" in2="w" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d"/>`+
-    `<feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="${seed+5}" result="g"/>`+
-    `<feColorMatrix in="g" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -5 3.85" result="m"/>`+
-    `<feComposite in="d" in2="m" operator="in" result="t"/>`+
-    `<feComponentTransfer in="t"><feFuncR type="linear" slope="1.03"/><feFuncG type="linear" slope="1.02"/><feFuncB type="linear" slope=".96"/></feComponentTransfer>`+
-    `</filter>`+
-    `<filter id="iaWob${i}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="${seed}" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>`).join('')+'</defs></svg>'
-  ;(document.body?Promise.resolve():new Promise(r=>document.addEventListener('DOMContentLoaded',r))).then(()=>document.body.appendChild(crayonDefs))
+  document.head.appendChild(extra)
   function person(kind,mood,shirt,pants){
     const long=/girl|woman|grandma/.test(kind),older=kind.startsWith('grand'),hair=older?'#a79ca9':long?'#583535':'#49312d'
     const worried=/sad|cry|tired|ears/.test(mood),sad=worried||mood==='angry',closed=/sleep|ears|tired/.test(mood)
@@ -1269,10 +1243,8 @@
       return Promise.resolve();
     }
     var token = 0;
-    function boil(my){let i=0;const t=setInterval(()=>{if(my!==token||!stage.isConnected){clearInterval(t);stage.removeAttribute('data-boil');return}i=(i+1)%3;stage.setAttribute('data-boil',i)},150)}
     function play() {
       var my = ++token;
-      boil(my);
       reset();
       btn.textContent = '⏹ 停止';
       var chain = Promise.resolve();
@@ -1304,9 +1276,9 @@
         if (my !== token) return;
         end.hidden = false; cap.textContent = '';
         return H3A.tts.speak(x.idiom + '。' + x.meaning);
-      }).then(function () { if (my === token) { token++; stage.removeAttribute('data-boil'); btn.textContent = '▶ 再看一次'; } });
+      }).then(function () { if (my === token) { token++; btn.textContent = '▶ 再看一次'; } });
     }
-    function stop() { token++; stage.removeAttribute('data-boil'); H3A.tts.stop(); reset(); btn.textContent = '▶ 看動畫'; }
+    function stop() { token++; H3A.tts.stop(); reset(); btn.textContent = '▶ 看動畫'; }
     var btn = h('button', { type: 'button', class: 'btn-secondary ia-play', onclick: function () { if (btn.textContent === '⏹ 停止') stop(); else play(); } }, '▶ 看動畫');
     var box = h('div', { class: 'ia-box' }, stage, cap, end, btn);
     reset();
