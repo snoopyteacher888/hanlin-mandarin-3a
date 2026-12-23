@@ -74,9 +74,6 @@
 
   /* 標題加上年級（老師要求：同時印不同年級同一課才不會搞混）；三上、三下同一個網站，年級和學期從課次編號算出來 */
   function gradeName(meta) { return H3A.terms.gradeTerm(meta.id); }
-  function titleText(meta) {
-    return gradeName(meta) + '　第 ' + H3A.terms.lessonNo(meta.id) + ' 課　' + meta.title + '　學輔班學習單';
-  }
   /* 標題：課名維持原本大小，年級、第幾課、學輔班學習單縮小，加注音時才不會擠到第二行（老師要求） */
   function titleNode(meta, tail) {
     var g = gradeName(meta), sm = function (t) { return h('span', { class: 'ws-title-sm' }, t); };
@@ -85,7 +82,7 @@
   }
   function paper(meta, sections, opts) {
     var zyOn = !!opts.zhuyin; /* 下面題目裡的 opts 是選項，先記下來 */
-    var n = H3A.terms.lessonNo(meta.id), vert = !!opts.vert;
+    var vert = !!opts.vert;
     var sheet = h('div', { class: 'ws-sheet' },
       /* 可以選擇不印標題（老師要求） */
       opts.title === false ? null : titleNode(meta),
