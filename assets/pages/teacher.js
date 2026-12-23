@@ -57,11 +57,11 @@
     var fStu = h('select', { class: 'big-select', 'aria-label': '學生' }, h('option', { value: '' }, '全部學生'));
     var fAct = h('select', { class: 'big-select', 'aria-label': '活動' }, h('option', { value: '' }, '全部活動'),
       ['read', 'readaloud', 'map', 'quiz', 'review', 'test', 'hanzi', 'vocab', 'charword', 'sentence', 'similar', 'listen', 'phrase', 'pattern', 'rhetoric', 'challenge', 'idiom'].map(function (a) { return h('option', { value: a }, H3A.pages.activityTitle(a)); }));
-    /* 三上、三下同一個網站（老師要求）：先選學期再看；預設跟首頁一樣 */
+    /* 各年級同一個網站（老師要求）：先選哪一冊再看；預設跟首頁一樣 */
     var fTerm = h('select', { class: 'big-select', 'aria-label': '學期' },
-      h('option', { value: '' }, '全部學期'), h('option', { value: '1' }, '三上'), h('option', { value: '2' }, '三下'));
-    fTerm.value = String(H3A.terms.defaultTerm(root.H3A_LESSONS || [], H3A.store.get('term', 0)));
-    function inTerm(r) { return !fTerm.value || H3A.terms.termOf(r.lesson) === Number(fTerm.value); }
+      [h('option', { value: '' }, '全部學期')].concat(H3A.terms.booksIn(root.H3A_LESSONS || []).map(function (k) { return h('option', { value: k }, H3A.terms.termName(k)); })));
+    fTerm.value = H3A.terms.defaultTerm(root.H3A_LESSONS || [], H3A.store.get('term', 0));
+    function inTerm(r) { return !fTerm.value || H3A.terms.bookOf(r.lesson) === fTerm.value; }
     var fRange = h('select', { class: 'big-select', 'aria-label': '日期' },
       h('option', { value: 'week' }, '最近 7 天'), h('option', { value: 'today' }, '今天'), h('option', { value: 'all' }, '全部'));
     var gradeBox = h('div', { class: 'panel grade-panel' });
@@ -213,9 +213,9 @@
       var cur = fStu.value;
       H3A.ui.clear(fStu);
       fStu.appendChild(h('option', { value: '' }, '全部學生'));
-      fStu.appendChild(h('option', { value: 'class' }, '👨‍👩‍👧‍👦 全班'));
-      fStu.appendChild(h('option', { value: 'guest' }, '👤 訪客'));
-      roster.forEach(function (r) { fStu.appendChild(h('option', { value: r.id }, r.emoji + ' ' + r.name)); });
+      fStu.appendChild(h('option', { value: 'class' }, '全班'));
+      fStu.appendChild(h('option', { value: 'guest' }, '訪客'));
+      roster.forEach(function (r) { fStu.appendChild(h('option', { value: r.id }, r.name)); });
       fStu.value = cur;
       showRoster();
     }
@@ -264,7 +264,7 @@
         });
         var free = ANIMALS.filter(function (a) { return !rows.some(function (r) { return r.id === a[0]; }); });
         if (free.length) {
-          var pick = h('select', { class: 'big-select', 'aria-label': '新增動物' }, free.map(function (a) { return h('option', { value: a[0] }, a[1] + ' ' + a[2]); }));
+          var pick = h('select', { class: 'big-select', 'aria-label': '新增動物' }, free.map(function (a) { return h('option', { value: a[0] }, a[2]); }));
           list.appendChild(h('div', { class: 'form-row' }, pick, h('button', { type: 'button', class: 'btn-secondary', onclick: function () {
             var a = ANIMALS.filter(function (x) { return x[0] === pick.value; })[0]; rows.push({ id: a[0], emoji: a[1], name: a[2] }); draw();
           } }, '＋ 新增學生')));

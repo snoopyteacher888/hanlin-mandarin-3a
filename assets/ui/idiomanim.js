@@ -10,6 +10,10 @@
   
   var SHIRTS = ['#E0603A', '#3A86C8', '#F2B233', '#5BAA5B', '#9A6BC4', '#E07AA8', '#2E9E9A'];
   var PANTS = ['#3B4A6B', '#6B4E3B', '#4A4A4A', '#2F5D8A'];
+  Object.assign(KIND,{'👩‍🏫':'woman','👨‍🏫':'man','👨‍🌾':'man','🧑‍🌾':'man','👩‍🌾':'woman','👷':'man','🧑‍🎓':'teen','🧑‍🔬':'woman','👩‍🔬':'woman','🕵️':'man','🕵':'man','👨‍🎨':'man','👩‍🎨':'woman','💂':'man','🤷':'teen','⛹️':'boy','🤸':'girl','🚣':'man','🏇':'man','👫':'kid','🙏':'kid','👋':'kid','🧑‍🍳':'man','👨‍🍳':'man','👩‍🍳':'woman','👨‍⚕️':'man','👩‍⚕️':'woman','🧑‍💻':'teen','🧑‍🚀':'teen','🧑‍🎨':'woman','🧑‍🎤':'girl','🧑‍💼':'man','🧕':'woman','🙆':'girl','🙇':'boy','🧍':'teen','🚶':'teen'})
+  Object.assign(FACE,{'😮‍💨':'tired','😬':'sad','😌':'happy','😫':'tired','🤑':'happy','😀':'happy','😃':'happy','🤩':'happy','😉':'happy','😈':'smirk','😁':'happy','🙁':'sad','☹️':'sad','😖':'tired','😩':'tired','😪':'sleep','🥺':'sad','😯':'wow','🤗':'happy','😇':'happy','🥳':'happy','😜':'happy'})
+  /* 沒有自己畫的動物，先借長得像的；再沒有的才畫新的（兔子、羊、老鼠、青蛙、烏龜、蜜蜂） */
+  var ALIAS={'🐶':'🐕','🐩':'🐕','🐈':'🐱','🐈‍⬛':'🐱','🐮':'🐄','🐂':'🐄','🐃':'🐄','🐖':'🐷','🐗':'🐷','🐓':'🐔','🐥':'🐣','🐤':'🐣','🕊️':'🐦','🕊':'🐦','🦅':'🐦','🦜':'🐦','🦆':'🐦','🦢':'🐦','🐰':'🐇','🐐':'🐑','🐁':'🐭','🐀':'🐭','🐅':'🐯','🦁':'🐯','🐢':'🐢','🐊':'🐍','🦉':'🐦','🦚':'🐦'}
   function hash(k) { var n = 0; for (var i = 0; i < k.length; i++) n = (n * 31 + k.charCodeAt(i)) % 997; return n; }
   Object.assign(KIND,{'🧑‍🏫':'woman','🧑‍⚕️':'man','👮':'man','👸':'girl','🤴':'boy','🦹':'teen','🦸':'boy','🧑‍⚖️':'woman','🏃':'boy','🏃‍♀️':'girl','🙋':'girl','🙅':'boy','🏋️':'man','👤':'teen'})
   Object.assign(FACE,{'🙉':'ears','😤':'angry','😰':'sad','😱':'wow','😣':'tired','🤨':'think','😲':'wow','😅':'happy','🤫':'zip','🤧':'tired','🤒':'tired','😍':'happy','😞':'sad','😏':'smirk','😝':'happy','😕':'think','😆':'happy','🥶':'tired','🥺':'sad'})
@@ -50,6 +54,17 @@
   @media(prefers-reduced-motion:reduce){.ia-stage *{animation:none!important}}
   `
   document.head.appendChild(style)
+  const extra=document.createElement('style')
+  extra.textContent=`
+  .ia-stage .ia-person .p-body,.ia-stage .ia-person .p-leg{transition:transform .55s ease-in-out}
+  .ia-stage .ia-sit .p-body{animation:none!important;transform:translateY(27px)}
+  .ia-stage .ia-sit .p-leg{animation:none!important;transform:translateY(27px) rotate(74deg)}
+  .ia-stage .ia-lie svg{transform:rotate(-82deg) translateX(-14%);transition:transform .6s ease-in-out}
+  .ia-stage .ia-sit .p-leg path,.ia-stage .ia-sit .p-leg rect{transition:none}
+  .ia-stage .ia-emote{position:absolute;z-index:5;pointer-events:none;filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 0 1px #fff)}
+  .ia-stage .ia-emote svg{width:100%;height:100%;display:block}
+  `
+  document.head.appendChild(extra)
   function person(kind,mood,shirt,pants){
     const long=/girl|woman|grandma/.test(kind),older=kind.startsWith('grand'),hair=older?'#a79ca9':long?'#583535':'#49312d'
     const worried=/sad|cry|tired|ears/.test(mood),sad=worried||mood==='angry',closed=/sleep|ears|tired/.test(mood)
@@ -83,7 +98,7 @@
     </g></g></svg>`
   }
   let sceneId=0
-  function landscape(bg){
+  function landscape(bg,ownMoon){
     const id='iaVista'+(++sceneId), night=bg==='night',ice=bg==='snow',sea=bg==='sea',farm=bg==='farm'
     const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
     const path=(d,c,o=1)=>`<path d="${d}" fill="${c}" opacity="${o}"/>`
@@ -104,7 +119,7 @@
       return group(x,y,.6+(i%4)*.26,tuft)+(i%3?blossom(x+6,y-9,.5+i%3*.27,['white','#ffe478','#ff9286'][i%3]):'')
     })
     let view=box(0,0,640,360,paint('sky'))
-    if(night)view+=repeat(53,i=>dot(i*211%640,i*103%170,1+i%3*.47,'#ffefd2'))+dot(530,57,31,'#fff3ba')+dot(542,47,28,'#4d4472')
+    if(night)view+=repeat(53,i=>dot(i*211%640,i*103%170,1+i%3*.47,'#ffefd2'))+(ownMoon?'':dot(530,57,31,'#fff3ba')+dot(542,47,28,'#4d4472'))
     else view+='<g class="drift">'+group(-36,39,1.34,cloud)+group(193,14,.63,cloud)+group(410,54,1.12,cloud)+group(560,5,.67,cloud)+'</g>'
     if(bg==='sky')view+=group(-60,271,2.4,cloud)+group(380,302,2.8,cloud)
     else if(sea){
@@ -476,6 +491,110 @@
     const dino=f=>p(f,'26 64Q69 62 94 32Q86 90 38 82Z')+e(45,61,27,23,f)+b(32,71,15,21,f)+b(57,70,15,22,f)
     put('🦖',dino(G)+e(32,32,28,24,G)+eye(41,26)+p(W,'8 37H42Q16 56 8 37'))
     put('🦕',dino(B)+p(B,'19 28Q29 84 48 72L36 22Z')+e(24,20,19,14,B)+eye(29,18))
+    // 老師要求：不要用系統貼圖。動畫、頭像、介面用到的都自己畫（每台電腦、手機長得一樣）
+    const night=(a)=>b(4,4,92,92,'#2f3f77',14)+bare(rep(6,i=>c([16,40,84,24,70,88][i],[18,12,40,52,14,70][i],2,'#fff1b8')))+a
+    put('🔭',l('50 58L28 95M50 58L72 95M50 58V93',K,5)+rot(-24,b(16,34,56,20,B,5)+b(66,30,20,28,D,4)+b(6,38,14,12,A,3)+b(38,32,7,24,Y,2))+c(50,58,6,O))
+    put('🏚️',b(70,12,12,24,'#9a6a55',1)+p('#a9907f','16 46H84V93H16Z')+p('#6b5148','4 50L48 12 60 24 66 20 96 50 88 54 50 24 12 54Z')+l('18 60H82M18 72H82M18 84H82','#7d675a',2)+p(K,'42 93V64L60 68V93Z')+b(22,58,14,16,'#4c5a72',1)+l('20 56L38 76M38 56L20 76',N,4)+b(66,58,13,14,'#4c5a72',1)+l('52 26L46 36 54 40 48 50',K,3))
+    put('🤖',l('50 18V6',K,4)+c(50,7,6,R)+b(4,38,12,26,R,4)+b(84,38,12,26,R,4)+b(14,18,72,60,A,12)+c(35,42,11,W)+c(65,42,11,W)+c(35,43,5,D)+c(65,43,5,D)+b(32,60,36,10,W,3)+l('41 60V70M50 60V70M59 60V70',K,2)+b(30,82,40,14,D,5))
+    put('🛸',bare(p('#fff3a8','32 62H68L88 98H12Z'))+p('#a9e6f5','28 42Q30 10 50 10Q70 10 72 42Z')+c(43,30,2.6,K)+c(57,30,2.6,K)+e(50,50,46,16,V)+e(50,44,30,8,A)+rep(5,i=>c(18+i*16,[52,58,60,58,52][i],4,Y)))
+    put('🍬',p(P,'30 50L6 28 10 50 6 72ZM70 50L94 28 90 50 94 72Z')+c(50,50,25,R)+l('38 36Q58 44 50 74M52 26Q74 40 66 66',W,6)+shine(40,38))
+    put('🗺️',p('#f7e3b0','4 20L34 10 66 22 96 12V80L66 90 34 78 4 88Z')+l('34 10V78M66 22V90','#c79c5d',3)+bare(p(G,'10 30Q22 22 30 32Q30 48 14 50Z')+p(B,'70 34Q88 30 90 44Q84 58 70 54Z')+p(G,'72 64L88 60V72L72 80Z'))+'<path d="M16 72Q30 56 44 62T62 40" fill="none" stroke="'+R+'" stroke-width="4" stroke-dasharray="7 6"/>'+l('60 28L74 42M74 28L60 42',R,5))
+    put('💸',p(W,'28 46Q2 40 4 14Q22 14 38 34ZM72 46Q98 40 96 14Q78 14 62 34Z')+rot(-8,b(16,36,68,40,G,5)+b(22,42,56,28,'#a6dfae',3)+c(50,56,11,Y)+label('$',18,T,50,62)))
+    put('✍️',l('8 90H60',D,4)+rot(38,b(40,2,17,56,Y,3)+b(40,2,17,10,P,3)+p(S,'40 58H57L48 74Z')+p(K,'46 69H51L48 74Z'))+p(S,'46 50Q58 34 74 40L94 56V78Q74 92 56 78Q44 66 46 50Z')+l('56 54L68 60M54 64L66 70',N,3))
+    put('🧩',p(G,'14 30H36C26 8 62 8 52 30H74V50C96 40 96 76 74 66V90H52C60 70 28 70 36 90H14V66C34 74 34 42 14 50Z')+shine(26,40))
+    const dawn=(top,mid,sun)=>b(4,4,92,92,top,14)+bare(b(6,40,88,30,mid,0))+rep(7,i=>`<g transform="rotate(${-90+i*30} 50 64)">${l('50 34V22',Y,5)}</g>`)+p(sun,'26 64A24 24 0 0 1 74 64Z')
+    put('🌅',dawn('#ffb27a','#ffd59a',O)+b(4,64,92,32,B,10)+l('30 74H70M38 83H62M20 90H46',W,4))
+    put('🌇',dawn('#f79a77','#ffc787',R)+p('#5a4a78','6 94V60H18V72H28V50H42V76H56V58H70V70H80V54H94V94Z')+bare(rep(6,i=>b([32,32,60,60,84,10][i],[56,66,64,76,62,68][i],5,5,Y,1))))
+    put('🚀',rot(40,p(O,'38 78L50 99 62 78Z')+p(Y,'44 78L50 90 56 78Z')+p(R,'30 52L14 74 32 74ZM70 52L86 74 68 74Z')+p(W,'50 2Q78 26 68 78H32Q22 26 50 2Z')+p(R,'50 2Q62 12 66 24H34Q38 12 50 2Z')+c(50,42,10,B)+shine(46,38)))
+    put('🎻',rot(34,b(46,2,8,48,K,2)+p(N,'50 40C76 34 74 54 64 62C82 70 80 98 50 97C20 98 18 70 36 62C26 54 24 34 50 40Z')+l('46 44V84M54 44V84',W,2)+l('36 68q-5 6 0 12M64 68q5 6 0 12',K,3)+b(40,84,20,6,K,2))+rot(-34,l('50 4V96',O,4)))
+    put('🆘',b(4,20,92,60,R,14)+label('SOS',40,W,50,64))
+    put('📞',p(R,'10 18Q26 2 36 18L44 34Q44 42 34 46Q42 62 56 68Q62 56 70 58L86 68Q96 78 82 90Q62 100 34 72Q2 42 10 18Z')+l('62 12Q84 16 88 40M60 26Q72 30 74 42',D,5))
+    put('🎓',p(D,'26 48V72Q50 88 74 72V48L50 60Z')+p(K,'50 18L98 40 50 62 2 40Z')+l('50 40L86 48V74',Y,4)+p(Y,'82 72H90L93 90H79Z'))
+    put('📷',b(30,12,34,18,K,5)+b(5,24,90,62,'#5b6377',10)+c(50,55,23,A)+c(50,55,15,K)+c(50,55,8,D)+shine(44,48)+b(74,32,12,9,Y,3)+c(17,36,4,R))
+    const burst=(x,y,r,f,n=10)=>rep(n,i=>`<g transform="translate(${x} ${y}) rotate(${i*360/n})"><path fill="none" d="M0 ${-r*.3}V${-r*.82}" stroke="${f}" stroke-width="4"/><circle cx="0" cy="${-r}" r="3" fill="${f}" stroke="none"/></g>`)
+    put('🎆',burst(38,40,32,R)+burst(38,40,18,Y,8)+burst(74,66,22,B)+burst(76,18,13,G,8))
+    put('🎇',l('50 98V56',N,5)+burst(50,42,38,O,12)+burst(50,42,22,Y,10)+c(50,42,6,W))
+    put('🥈',p(B,'12 6H34L50 30 66 6H88L57 54H42Z')+c(50,63,31,A)+label('2',38,D,50,77))
+    put('🧽',b(5,26,90,52,Y,14)+bare(rep(8,i=>e([20,38,58,78,26,48,70,84][i],[40,54,38,50,66,68,66,38][i],5,4,O)))+bare(c(18,20,8,'#dff5ff')+c(36,14,6,'#dff5ff')+c(82,86,8,'#dff5ff')))
+    put('📋',b(12,12,76,84,N,7)+b(20,22,60,68,W,2)+b(34,4,32,18,A,5)+rep(4,i=>c(29,38+i*13,3,R)+l('38 '+(38+13*i)+'H72',D,3)))
+    put('🥦',p('#a6d67e','40 54H62L66 94Q50 100 38 94Z')+c(24,46,18,G)+c(76,46,18,G)+c(38,26,20,G)+c(64,26,20,G)+c(50,46,20,T)+bare(rep(6,i=>c([22,40,66,78,52,48][i],[42,20,22,44,40,52][i],3,'#c9eb9f'))))
+    put('🐼',c(18,24,16,K)+c(82,24,16,K)+e(50,55,43,37,W)+rot(24,e(35,56,12,15,K))+rot(-24,e(65,56,12,15,K))+c(34,50,4.5,W)+c(66,50,4.5,W)+bare(c(34,50,2.4,K)+c(66,50,2.4,K))+e(50,66,7,5,K)+l('42 75Q50 81 58 75',K,3))
+    put('🗼',p(R,'46 20H54L62 58 80 95H64Q50 66 36 95H20L38 58Z')+l('50 3V20',R,5)+b(36,40,28,9,W,2)+b(30,60,40,9,W,2)+l('40 48L60 60M60 48L40 60',W,3))
+    put('🛟','<circle cx="50" cy="50" r="33" fill="none" stroke="#503e36" stroke-width="27"/><circle cx="50" cy="50" r="33" fill="none" stroke="'+W+'" stroke-width="23"/><circle cx="50" cy="50" r="33" fill="none" stroke="'+R+'" stroke-width="23" stroke-linecap="butt" stroke-dasharray="25.9 25.9"/>')
+    put('🦴',rot(-38,p(W,'24 42H76C72 22 98 24 90 44Q100 50 90 56C98 76 72 78 76 58H24C28 78 2 76 10 56Q0 50 10 44C2 24 28 22 24 42Z')+l('32 48H60',A,3)))
+    put('💝',heart(P)+l('50 28V90M12 44H88',Y,8)+p(Y,'50 44C22 42 34 16 50 38C66 16 78 42 50 44Z'))
+    put('🦪',p('#9c8fae','6 52Q10 92 50 92Q90 92 94 52Z')+p('#c5b6d6','6 48Q10 8 50 8Q90 8 94 48Z')+l('50 12V46M30 18L40 46M70 18L60 46',V,3)+e(50,52,42,13,P)+c(50,52,12,W)+shine(46,48))
+    put('🧧',b(18,4,64,92,R,8)+p('#e2473f','18 12H82V30Q50 52 18 30Z')+c(50,40,15,Y)+label('福',19,R,50,47)+l('34 76H66',Y,4))
+    put('📐',p(Y,'8 92V10L92 92Z')+p(W,'26 74V50L50 74Z')+l('8 26H16M8 40H20M8 54H16M8 68H20M8 80H16',N,3))
+    put('🌉',night(c(78,22,9,Y)+b(4,72,92,24,D,10)+b(24,24,8,56,R,1)+b(68,24,8,56,R,1)+l('4 52Q16 48 28 26Q50 82 72 26Q84 48 96 52',R,4)+l('38 48V64M50 54V64M62 48V64M16 48V64M84 48V64',R,2)+b(3,62,94,8,O,2)))
+    put('🌤️',g(18,-6,.76,out['☀️'])+g(-2,30,.72,cloud))
+    put('🚕',out['🚗'].split(R).join(Y)+b(38,8,24,11,K,3)+label('TAXI',9,Y,50,17))
+    const sole=e(30,34,13,20,S)+e(28,66,10,14,S)+rep(5,i=>c(17+i*7,[12,7,6,9,15][i],4.4-i*.4,S))
+    put('👣',g(0,-2,.72,sole)+g(48,28,.72,sole))
+    put('🧪',rot(28,p('#e6f7ff','34 8H66V76Q66 95 50 95Q34 95 34 76Z')+p(G,'35 46Q50 38 65 48V76Q65 94 50 94Q35 94 35 76Z')+b(29,3,42,10,A,4)+c(46,62,4,W)+c(56,72,5,W)+c(47,81,3,W)))
+    put('🍜',l('54 36L88 2M64 38L97 8',N,5)+p(R,'6 48H94Q90 86 66 90V95H34V90Q10 86 6 48Z')+e(50,48,44,13,'#e9a65d')+l('18 48Q28 38 36 48T54 48T72 48M26 53Q36 44 46 53T66 53',Y,5)+c(30,43,8,W)+c(30,43,3.5,O)+b(66,34,14,14,N,3)+l('12 64H88',W,4))
+    put('🦗',l('36 62L18 88M50 64L42 92M60 60L74 40 88 88',T,6)+p(G,'10 50Q30 36 62 44L96 60Q62 74 30 66Q12 64 10 50Z')+p('#93d37f','34 46Q62 36 96 60Q58 60 34 46Z')+p(G,'6 44L22 32 30 50 20 62Z')+c(14,45,4,K)+l('16 34L6 8M20 33L24 6',K,3)+l('28 60L10 70 18 80',T,5))
+    put('🍉',p(T,'4 30Q14 94 50 94Q86 94 96 30Z')+p(W,'11 32Q22 86 50 86Q78 86 89 32Z')+p(R,'16 32Q26 78 50 78Q74 78 84 32Z')+bare(rep(6,i=>e([32,50,68,40,60,50][i],[42,42,42,56,56,67][i],2.6,4,K))))
+    put('🌪️',e(50,14,45,10,A)+p(A,'10 26Q50 40 88 26L80 40Q48 52 18 40Z')+p('#b5c4d8','24 46Q52 56 76 46L68 58Q48 66 34 58Z')+p(A,'38 64Q54 70 66 63L58 76Q50 80 44 75Z')+p('#b5c4d8','46 81L58 80 48 97Z'))
+    put('🚂',p(A,'30 16Q18 2 36 6Q50 -4 56 10Q48 20 30 16Z')+b(24,22,14,26,K,2)+b(20,18,22,8,K,3)+b(12,42,56,32,T,8)+b(56,18,36,56,R,4)+b(63,26,22,20,'#cdefff',3)+b(6,72,88,9,K,3)+c(26,84,11,Y)+c(50,84,11,Y)+c(78,84,11,Y)+c(14,55,6,Y)+p(O,'4 92L12 76V92Z'))
+    put('🪟',b(8,6,84,82,N,5)+b(16,14,68,66,'#bfe9fa',1)+l('50 14V80M16 47H84',N,6)+l('24 36L36 22M58 70L72 54',W,4)+b(4,84,92,10,N,3))
+    put('🏐',c(50,50,43,W)+l('50 50Q44 26 56 8M50 50Q32 34 10 42M50 50Q74 50 86 28M50 50Q56 74 40 92M50 50Q68 62 90 62M36 20Q26 28 24 40M22 66Q34 78 50 74M76 52Q80 68 72 84',D,3))
+    put('🐆',l('26 56Q4 54 8 26',O,8)+l('30 62L24 90M42 64L44 90M66 62L62 90M76 58L84 88',O,9)+e(52,52,32,18,O)+c(78,30,7,O)+c(92,32,6,O)+c(84,42,17,O)+e(92,49,8,6,W)+c(96,46,3,K)+c(82,39,3,K)+bare(rep(9,i=>c([32,42,54,64,36,48,60,72,22][i],[46,42,42,46,58,60,60,56,52][i],3.2,'#5a3626'))))
+    put('👻',p(W,'14 94V44C14 -8 86 -8 86 44V94L74 82 62 95 50 82 38 95 26 82Z')+e(36,42,6,9,K)+e(64,42,6,9,K)+e(50,62,7,9,R)+bare(e(24,56,6,4,P)+e(76,56,6,4,P)))
+    put('🌽',e(50,46,21,42,Y)+bare(rep(18,i=>c(38+(i%3)*12,16+Math.floor(i/3)*11,4,O)))+p(G,'50 97Q14 86 20 38Q42 54 50 97ZM50 97Q86 86 80 38Q58 54 50 97Z'))
+    put('🪧',b(45,52,10,46,N,1)+b(8,8,84,50,W,5)+l('22 24H78M22 40H62',D,5))
+    put('🚄',p(W,'2 72V30H48Q80 32 97 62Q99 74 88 76H2Z')+p(B,'2 58H94Q98 70 90 76H2Z')+p(D,'56 36Q72 40 82 52H56Z')+b(8,38,12,13,D,3)+b(26,38,12,13,D,3)+l('2 86H98',K,5)+c(90,62,3,Y))
+    put('🛝',l('14 20V94M34 20V94M14 40H34M14 57H34M14 74H34',D,5)+p(R,'34 20Q52 22 58 52Q62 78 96 82V94Q50 96 44 58Q42 36 34 34Z')+l('8 20Q24 2 40 20',Y,6))
+    put('🎫',rot(-12,p(Y,'4 26H96V42Q84 50 96 58V74H4V58Q16 50 4 42Z')+'<path d="M68 28V72" fill="none" stroke="'+N+'" stroke-width="4" stroke-dasharray="6 6"/>'+l('20 42H54M20 56H46',N,5)))
+    put('🌠',l('6 88L52 42M4 62L42 34M34 96L62 58',Y,6)+g(36,-2,.62,star()))
+    put('🌵',p(G,'38 88V20Q38 4 50 4Q62 4 62 20V48H72V34Q72 26 80 26Q88 26 88 34V52Q88 64 76 64H62V88Z')+p(G,'38 74H24Q12 74 12 60V46Q12 38 20 38Q28 38 28 46V58H38Z')+l('50 18V80M20 46V60M80 34V50',T,3)+p(N,'24 86H76L80 97H20Z')+c(50,5,5,P))
+    put('🦆',p(W,'18 58Q32 70 48 54Q74 50 96 38Q94 88 52 88Q18 88 18 58Z')+c(32,32,20,W)+p(O,'16 32L-1 38Q4 48 20 44Z')+p(A,'46 64Q62 54 80 60Q72 78 54 76Z')+eye(28,28))
+    put('🦚',rep(7,i=>`<g transform="rotate(${-72+i*24} 50 78)">${l('50 78V24',T,4)+e(50,18,9,14,G)+c(50,18,5,D)+bare(c(50,18,2.4,Y))}</g>`)+p(B,'38 92Q32 70 44 52Q38 34 50 32Q62 34 56 52Q68 70 62 92Z')+eye(46,42)+eye(54,42)+p(Y,'46 48H54L50 55Z')+l('50 32V22M46 33L42 25M54 33L58 25',D,2))
+    // 同學的動物頭像
+    const cute=(f,x='',m=snout)=>face(f,ears(f),m,x)
+    put('🐻',cute(N));put('🐨',c(14,36,18,A)+c(86,36,18,A)+c(14,36,9,P)+c(86,36,9,P)+face(A,'',e(50,62,9,14,K)+l('42 82Q50 87 58 82',K,3)))
+    put('🐹',face(O,ears(O),snout,bare(e(50,66,30,20,W)+c(20,64,8,P)+c(80,64,8,P))));put('🐶',out['🐕'])
+    put('🦁',rep(12,i=>rot(i*30,c(50,11,13,N)))+g(9,8,.82,face(Y,'',snout)))
+    put('🐵',c(10,52,14,N)+c(90,52,14,N)+c(10,52,7,S)+c(90,52,7,S)+face(N,'',e(50,72,20,12,S)+l('40 74Q50 82 60 74',K,3),bare(c(35,48,16,S)+c(65,48,16,S)+e(50,68,28,18,S))))
+    put('🐧',e(50,54,40,42,D)+bare(c(36,48,17,W)+c(64,48,17,W)+e(50,72,28,20,W))+eye(36,48)+eye(64,48)+p(O,'40 58H60L50 70Z'))
+    put('🦊',p(O,'8 6L36 26H64L92 6 90 50 50 94 10 50Z')+p(W,'11 52Q34 50 50 92ZM89 52Q66 50 50 92Z')+eye(34,50)+eye(66,50)+e(50,86,8,6,K))
+    put('🦄',p(P,'78 14Q104 40 88 84L70 62Z')+face(W,point(W),nose(P))+p(Y,'50 -2L42 28H58Z')+p(V,'34 26Q50 16 66 26Q60 40 50 34Q40 40 34 26Z'))
+    put('🐬',p(B,'4 56Q18 18 58 22L66 6 74 28Q94 42 86 70L98 88 76 86 60 94 74 70Q66 50 40 56Q24 60 4 56Z')+bare(p(W,'14 56Q40 48 60 52Q44 62 14 56Z'))+eye(28,42)+l('8 52Q18 54 24 50',K,3))
+    put('🦉',p(N,'14 10L34 20H66L86 10 88 60Q84 96 50 96Q16 96 12 60Z')+bare(e(50,76,22,16,S))+c(33,42,17,W)+c(67,42,17,W)+c(33,42,7,K)+c(67,42,7,K)+p(O,'43 52H57L50 65Z')+l('40 74l5 5 5-5 5 5 5-5',N,3))
+    put('🐳',p(B,'4 60Q8 32 44 32Q70 32 78 58Q88 54 82 34L92 42 99 32Q104 88 48 90Q8 90 4 60Z')+bare(p(W,'8 70Q40 82 74 76Q58 90 40 88Q16 86 8 70Z'))+eye(26,58)+l('40 30V16M40 18Q28 4 22 16M40 18Q52 4 58 16',D,4))
+    put('🦒',l('38 20V6M62 20V6',N,5)+c(38,6,5,N)+c(62,6,5,N)+e(17,32,14,7,Y)+e(83,32,14,7,Y)+p(Y,'26 24Q50 10 74 24L70 68Q72 94 50 94Q28 94 30 68Z')+e(50,78,24,16,S)+c(42,76,2.5,K)+c(58,76,2.5,K)+eye(37,44)+eye(63,44)+bare(c(50,28,5,N)+c(38,60,4,N)+c(62,60,4,N)))
+    put('🐘',e(17,48,18,28,A)+e(83,48,18,28,A)+bare(e(17,48,10,18,P)+e(83,48,10,18,P))+c(50,42,31,A)+p(A,'39 54Q38 94 58 95Q72 94 68 82Q56 86 61 54Z')+eye(38,40)+eye(62,40)+l('42 68H58M43 78H56',D,2))
+    put('🦔',p('#8a6250',rep(17,i=>{const t=Math.PI*(.86+i*.082),r=i%2?47:36;return (54+Math.cos(t)*r).toFixed(1)+' '+(62+Math.sin(t)*r).toFixed(1)+(i<16?'L':'')})+'L90 86H24Z')+p(S,'4 72Q24 40 46 56Q56 88 28 88Q12 86 4 72Z')+c(5,72,5,K)+eye(26,64)+l('36 90V96M74 88V95',N,6))
+    put('🐿️',p(O,'60 86Q104 76 90 32Q80 2 58 14Q80 26 66 48Q58 62 60 86Z')+p(N,'34 92Q28 58 50 56Q74 60 66 92Z')+c(24,24,7,N)+c(44,22,7,N)+c(34,42,21,N)+bare(e(48,78,9,13,W))+eye(28,40)+c(14,46,4,K)+p(O,'16 62H34L25 76Z')+b(15,57,20,7,N,3))
+    put('🦜',p(D,'50 70L62 99 74 72Z')+p(R,'22 40Q20 6 50 6Q80 8 80 46Q80 82 52 84Q30 78 32 58Z')+c(38,32,13,W)+eye(38,32)+p(Y,'24 36Q2 36 10 60Q16 54 28 54Z')+p(B,'52 44Q84 36 80 66Q74 84 56 78Q48 60 52 44Z')+p(Y,'56 50Q74 44 76 56Q66 62 58 60Z'))
+    put('🐞',l('38 20L28 6M62 20L72 6M10 46L20 50M8 66H18M90 46L80 50M92 66H82',K,4)+c(50,26,18,K)+c(50,58,37,R)+l('50 22V95',K,4)+bare(rep(6,i=>c([32,68,28,72,38,62][i],[44,44,64,64,80,80][i],6,K))+c(43,20,3.4,W)+c(57,20,3.4,W)))
+    put('🦌',l('34 24V2M34 14L18 4M66 24V2M66 14L82 4',N,5)+e(14,36,13,7,N)+e(86,36,13,7,N)+p(N,'24 30Q50 14 76 30L68 68Q68 92 50 92Q32 92 32 68Z')+bare(e(50,76,15,13,S))+e(50,70,8,6,K)+eye(37,46)+eye(63,46)+bare(c(44,30,2.6,W)+c(56,30,2.6,W)+c(50,36,2.6,W)))
+    put('🐥',p(Y,'10 60Q4 54 6 44Q14 46 18 52ZM90 60Q96 54 94 44Q86 46 82 52Z')+c(50,52,38,Y)+eye(36,44)+eye(64,44)+p(O,'40 52H60L50 64Z')+bare(e(28,58,6,4,P)+e(72,58,6,4,P))+l('50 14Q48 6 54 4M40 90V97M60 90V97',O,4))
+    put('🦭',p(A,'10 90Q12 12 46 12Q76 14 74 58Q84 76 98 68Q98 94 80 92Z')+p(D,'30 90L16 98 40 97Z')+eye(32,38)+eye(58,38)+e(45,50,6,4,K)+l('38 58Q45 64 52 58M20 50L32 52M20 58L32 56M70 50L58 52M70 58L58 56',K,2.6))
+    put('🐙',l('22 62Q6 74 10 90M34 68Q22 82 28 95M46 70Q44 84 44 96M56 70Q58 84 60 96M66 68Q78 82 74 95M78 62Q94 74 90 90',V,10)+c(50,40,36,V)+eye(37,42)+eye(63,42)+l('42 55Q50 63 58 55',K,3)+bare(e(27,52,6,4,P)+e(73,52,6,4,P)))
+    put('🐰',e(34,20,10,24,W)+e(66,20,10,24,W)+bare(e(34,20,5,17,P)+e(66,20,5,17,P))+e(50,62,38,32,W)+eye(36,58)+eye(64,58)+e(50,69,6,4,P)+l('43 75Q50 81 57 75',K,3)+bare(c(24,70,5,P)+c(76,70,5,P)))
+    put('🍖',l('10 88L88 12',W,13)+c(8,82,8,W)+c(16,92,8,W)+c(84,8,8,W)+c(92,16,8,W)+rot(-45,e(50,50,34,25,N)+e(50,44,24,13,'#d9906a')+l('34 40Q50 32 66 40',S,4)))
+    put('🐾',rep(2,i=>g(4+i*44,42-i*38,.5,e(50,68,30,24,N)+e(14,42,11,15,N)+e(38,22,11,16,N)+e(66,22,11,16,N)+e(88,42,11,15,N))))
+    put('🌍',c(50,50,44,B)+p(G,'34 12Q56 6 66 20L58 32 70 44 62 70 50 86 42 62 44 50 26 46 22 28ZM78 58L90 54 82 76 74 74Z')+shine(26,24))
+    put('🥣',p(D,'6 48H94Q90 84 66 88V94H34V88Q10 84 6 48Z')+e(50,48,44,12,'#f3dfae')+bare(c(36,47,4,R)+c(56,50,4,O)+c(68,45,4,R))+l('70 44L90 8',A,6)+l('14 62H86',W,4))
+    put('🎺',l('30 44V68Q30 76 38 76H60Q68 76 68 68V44',Y,7)+l('4 44H78',Y,9)+p(Y,'70 40Q86 36 96 18V72Q86 54 70 50Z')+rep(3,i=>b(38+i*9,24,5,32,A,2)+c(40.5+i*9,22,4,R))+b(0,38,6,13,N,2))
+    put('🐺',p('#8493a8','10 4L36 22H64L90 4 92 52L50 94 8 52Z')+bare(p(W,'12 54Q34 48 50 92ZM88 54Q66 48 50 92Z'))+eye(33,48)+eye(67,48)+l('24 38L40 44M76 38L60 44',K,3)+e(50,84,9,7,K))
+    // 介面圖示
+    put('🟧',out['🟥'].replaceAll(R,O))
+    put('🕒',c(50,50,43,W)+l('50 24V50H72',D,7)+c(50,50,5,R));put('⏱',out['⏱️'])
+    put('📍',e(50,93,18,4,A)+p(R,'50 92Q14 52 18 32Q24 5 50 5Q76 5 82 32Q86 52 50 92Z')+c(50,34,13,W))
+    put('📨',b(5,22,90,62,W,7)+l('6 28L50 60 94 28',D,5)+p(G,'50 2L68 20H57V38H43V20H32Z'))
+    put('🎯',c(50,50,44,R)+c(50,50,32,W)+c(50,50,21,R)+c(50,50,9,W)+l('50 50L90 10M80 6V20H94',D,5))
+    put('🗣',p(D,'8 94V78Q-6 40 16 20Q44 -4 62 24L72 46 62 52V66Q58 74 46 70V94Z')+l('76 40L92 32M78 54H96M76 66L90 76',O,6))
+    put('📒',b(16,5,70,90,Y,6)+b(28,18,46,20,W,3)+l('26 5V95',N,4)+rep(4,i=>l('8 '+(18+i*21)+'H24',D,5)))
+    put('⏸',b(5,5,90,90,B,18)+b(28,26,15,48,W,4)+b(57,26,15,48,W,4))
+    put('🟡',c(50,50,42,Y)+shine());put('🟠',c(50,50,42,O)+shine());put('🔴',c(50,50,42,R)+shine());put('🔵',c(50,50,42,B)+shine())
+    put('📘',b(14,5,72,90,B,6)+l('28 5V95',D,5)+b(40,22,34,16,W,3)+b(18,84,66,8,W,2))
+    put('🔀',l('6 28H28Q50 28 54 50Q58 74 78 74M6 74H28Q50 74 54 50Q58 28 78 28',B,9)+p(B,'74 12L98 28 74 44ZM74 58L98 74 74 90Z'))
+    put('🅱',b(5,5,90,90,R,16)+label('ㄅ',64,W,50,72))
+    put('👆',p(S,'38 58V14Q46 2 54 14V46Q88 46 84 66L78 95H40L16 66Q18 52 30 60Z')+l('54 46V60M66 48V60M76 52V62',N,3))
+    put('⬜',b(8,8,84,84,W,12));put('☑',b(8,8,84,84,W,12)+l('24 50L42 68 76 30',G,11))
+    put('⌨',b(3,24,94,54,A,8)+bare(rep(14,i=>b(11+(i%7)*11.5,33+Math.floor(i/7)*13,8,8,W,2)))+b(28,60,44,9,W,3))
     return out
   })()
   // Ground planes and three-quarter views for objects handled in the stories.
@@ -578,6 +697,15 @@
     </svg>`
   }
   function detail(icon){
+    const A={
+      '🐇':'<g class="sway"><path d="M38 40Q24 4 35 3Q46 6 47 38M56 38Q60 4 72 6Q80 12 64 42" fill="#fff8f2"/><path d="M38 34Q31 12 36 9Q42 12 43 33M60 34Q65 13 70 13Q72 18 63 36" fill="#f8b9c6" stroke="none"/><ellipse cx="50" cy="74" rx="27" ry="22" fill="#fff8f2"/><circle cx="51" cy="48" r="17" fill="#fff8f2"/><circle cx="44" cy="46" r="2.6" fill="#342536" stroke="none"/><circle cx="58" cy="46" r="2.6" fill="#342536" stroke="none"/><path d="M48 54q3 3 6 0" fill="none" stroke-width="2.4"/><circle cx="40" cy="53" r="3.4" fill="#ffb1bd" stroke="none"/><circle cx="62" cy="53" r="3.4" fill="#ffb1bd" stroke="none"/><circle cx="77" cy="80" r="7" fill="#fff"/><ellipse cx="40" cy="95" rx="10" ry="4" fill="#fff8f2"/><ellipse cx="60" cy="95" rx="10" ry="4" fill="#fff8f2"/></g>',
+      '🐑':'<path d="M28 82V95M42 84V96M60 84V96M74 82V95" stroke-width="5"/><path d="M22 62Q10 50 24 42Q26 28 42 32Q50 20 62 30Q78 26 80 42Q94 50 82 64Q84 80 66 80Q52 90 38 80Q18 82 22 62Z" fill="#fffdf6"/><ellipse cx="22" cy="52" rx="13" ry="15" fill="#5b4a46"/><circle cx="18" cy="49" r="2.4" fill="#fff" stroke="none"/><path d="M13 42Q6 40 6 48" fill="#5b4a46"/><path d="M17 59q4 2 7 -1" fill="none" stroke="#fff" stroke-width="2"/>',
+      '🐭':'<circle cx="31" cy="33" r="15" fill="#c9c3cf"/><circle cx="69" cy="33" r="15" fill="#c9c3cf"/><circle cx="31" cy="33" r="8" fill="#f8b9c6" stroke="none"/><circle cx="69" cy="33" r="8" fill="#f8b9c6" stroke="none"/><path d="M80 86Q99 80 96 62" fill="none" stroke-width="3"/><ellipse cx="50" cy="66" rx="30" ry="27" fill="#c9c3cf"/><circle cx="41" cy="58" r="3" fill="#342536" stroke="none"/><circle cx="59" cy="58" r="3" fill="#342536" stroke="none"/><ellipse cx="50" cy="69" rx="5" ry="4" fill="#f27a97"/><path d="M30 68H14M31 74L16 79M70 68H86M69 74L84 79" stroke-width="1.8"/>',
+      '🐸':'<ellipse cx="50" cy="70" rx="38" ry="25" fill="#7cc35a"/><circle cx="31" cy="38" r="13" fill="#7cc35a"/><circle cx="69" cy="38" r="13" fill="#7cc35a"/><circle cx="31" cy="38" r="6.5" fill="#fff"/><circle cx="69" cy="38" r="6.5" fill="#fff"/><circle cx="32" cy="39" r="3.4" fill="#342536" stroke="none"/><circle cx="70" cy="39" r="3.4" fill="#342536" stroke="none"/><path d="M30 66Q50 80 70 66" fill="none"/><circle cx="24" cy="62" r="4" fill="#ffb1bd" stroke="none"/><circle cx="76" cy="62" r="4" fill="#ffb1bd" stroke="none"/><path d="M14 88Q24 82 34 92M86 88Q76 82 66 92" fill="#5da848"/>',
+      '🐢':'<ellipse cx="22" cy="80" rx="8" ry="6" fill="#9ed07b"/><ellipse cx="74" cy="82" rx="8" ry="6" fill="#9ed07b"/><path d="M84 64Q98 60 97 70Q96 78 84 74" fill="#9ed07b"/><circle cx="92" cy="66" r="2" fill="#342536" stroke="none"/><path d="M12 76Q14 38 48 36Q82 38 86 76Z" fill="#6fa64b"/><path d="M30 46L38 62 30 76M48 40V60M66 46L58 62 66 76M38 62H58" fill="none" stroke="#3e6f2d" stroke-width="2.6"/><path d="M8 76H90" stroke-width="4"/>',
+      '🐝':'<g class="wing"><ellipse cx="38" cy="30" rx="13" ry="18" fill="#e7f6ff" fill-opacity=".9" transform="rotate(-25 38 30)"/><ellipse cx="62" cy="30" rx="13" ry="18" fill="#e7f6ff" fill-opacity=".9" transform="rotate(25 62 30)"/></g><ellipse cx="50" cy="62" rx="32" ry="24" fill="#ffd23f"/><path d="M38 40V84M54 38V86" stroke="#342536" stroke-width="8"/><path d="M82 62l12 0" stroke-width="3"/><circle cx="24" cy="58" r="3" fill="#342536" stroke="none"/><path d="M22 68q4 3 7 0" fill="none" stroke-width="2"/><path d="M24 40Q20 26 12 26M30 38Q32 24 26 18" fill="none" stroke-width="2.4"/>'
+    }
+    if(A[icon])return '<svg viewBox="-3 -3 106 106" stroke="#342536" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">'+A[icon]+'</svg>'
     if(icon==='jug')return '<svg viewBox="0 0 100 100" stroke="#29595a" stroke-width="4"><path d="M32 42Q0 28 5 58Q7 80 36 74" fill="none"/><path d="M19 30H65V58L92 33 99 43 65 79V85H19Z" fill="#43a790"/><path d="M21 42H61" stroke="#88d6c4"/></svg>'
     if(icon==='lily')return '<svg viewBox="0 0 100 100"><ellipse cx="45" cy="86" rx="42" ry="8" fill="#45875e"/><path d="M46 87Q57 56 48 38" stroke="#33683e" stroke-width="4" fill="none"/><path d="M48 50Q19 49 10 23Q24 22 36 28Q34 11 50 2Q63 13 63 29Q80 21 90 22Q78 49 48 50" fill="#f17a9b" stroke="#b44572" stroke-width="2"/><path d="M50 48Q31 35 50 10Q68 35 50 48" fill="#ffdfec"/></svg>'
     if(icon==='nestling'||icon==='swallow')return wildBird(icon==='nestling')
@@ -604,18 +732,30 @@
     if(icon==='🦋')drawing=`<g class="wing">${[0,1].map(i=>`<g transform="${i?'translate(100) scale(-1 1)':''}"><path d="M50 55C-12 -43 -7 64 26 57C-4 80 36 108 50 55" fill="#a980ff"/><circle cx="23" cy="37" r="9" fill="#ffed90"/><circle cx="30" cy="70" r="6" fill="#f9aec1"/></g>`).join('')}</g><path d="M39 17L50 40L61 17" fill="none"/><ellipse cx="50" cy="55" rx="6" ry="22" fill="#51314c"/>`
     return drawing?'<svg viewBox="0 0 100 100" stroke="#38263a" stroke-width="3" stroke-linejoin="round">'+drawing+'</svg>':''
   }
+  /* 自己有畫的就用自己的；沒有才借長得像的 */
+  function drawn(emoji){
+    const bare=(emoji||'').replace(/\uFE0F/g,'')
+    return props[emoji]||props[bare]?emoji:ALIAS[emoji]||ALIAS[bare]||emoji
+  }
+  /* 給網站其他頁用（icons.js）：回傳這個表情符號自己畫的圖，沒有就是空字串 */
+  function propArt(emoji){
+    const icon=drawn(emoji),full=icon+'\uFE0F'
+    return tone(artwork(icon)||artwork(props[full]?full:ALIAS[full]||full),emoji)
+  }
   function figure(k,emoji,base){
+    emoji=drawn(emoji)
     const pic=tone(artwork(emoji),emoji)
     if(pic){const node=h('span',{class:'ia-actor ia-art','aria-hidden':'true'});node.innerHTML=pic;return node}
     if(!KIND[emoji]&&!FACE[emoji]){
-      const sign=h('span',{class:'ia-actor ia-art','aria-hidden':'true'})
-      sign.innerHTML=artwork('✨')
+      /* 還沒畫的東西：直接用表情符號，比顯示星星更看得懂 */
+      const sign=h('span',{class:'ia-actor','aria-hidden':'true'},emoji)
       sign.dataset.unknown=emoji
       return sign
     }
     const n=hash(k)+(k==="boy"||k==="pal"?3:0),kind=KIND[emoji]||KIND[base]||'kid'
     const el=h('span',{class:'ia-actor ia-person'+(kind==='baby'?' ia-baby':''),'aria-hidden':'true'})
     el.innerHTML=person(kind,FACE[emoji]||'',SHIRTS[n%SHIRTS.length],PANTS[n%PANTS.length])
+    el._mk={kind,shirt:SHIRTS[n%SHIRTS.length],pants:PANTS[n%PANTS.length],mood:FACE[emoji]||'',now:FACE[emoji]||'',fixed:!!FACE[emoji]&&!!base&&base!==emoji}
     return el
   }
   // Keep each lesson's definition, practice questions and original data intact.
@@ -782,7 +922,7 @@
       if(!a[k])return
       a[k][2]=y;feet[k]={plate}
       for(const [,acts] of A.s)for(const t of acts||[])if(t[1]===k){
-        if(t[0]==='mv')t[2][1]=y
+        if(t[0]==='mv'&&t[2])t[2][1]=y
         if(['bob','jump','pop','wig','spin'].includes(t[0]))t[0]='shine'
       }
     }
@@ -823,7 +963,7 @@
         tables[name][2]+=' greens'
       }
       if(name==='出神入化'){delete a.eyes;A.s[3][1]=[['bow','gm']]}
-      if(name==='適可而止'){
+      if(name==='適可而止'&&a.ball&&A.s[3]){
         a.brother=['👦',15,60,14];front.add('brother');front.add('ball');a.ball[2]=82
         A.s[2][1]=[['out','game'],['in','stop']]
         A.s[3][1].push(['mv','brother',[68,60,1250]])
@@ -1013,7 +1153,7 @@
       A.s[1][0]='主人熱情地端茶招待客人。'
     }
     if(n==='伯仲之間')return scene('park',{a:O('👧',14,51,12),b:O('👦',14,78,11),flag:O('🏁',81,42,11)},[[mv('a',30,51),mv('b',31,78)],[mv('a',60,51),mv('b',56,78)],[mv('a',89,51),mv('b',89,78)],[nod('b'),nod('a')]],orig,field)
-    if(n==='夜以繼日'){
+    if(n==='夜以繼日'&&A.a.crane){
       A.back=road;delete A.a.ham;delete A.a.road;A.a.worker=O('👨',44,63,13);A.a.crane[2]=54;A.s[1][1].push(bow('worker'));A.s[2][1].push(bow('worker'))
     }
     if(n==='賓至如歸'||n==='搖尾乞憐')delete A.a.sign
@@ -1043,7 +1183,7 @@
     if(n==='寅吃卯糧'){A.a.mother=O('👩',64);A.a.wallet[1]=41;A.a.wallet[2]=67;A.a.toy[2]=76}
     
     if(n==='死心塌地'){A.a.item[1]=29;A.s[1][1]=[nod('item'),mv('pal',63,57)];A.bg='school'}
-    if(n==='漸入佳境'){A.a.kid[1]=43}
+    if(n==='漸入佳境'&&A.a.kid){A.a.kid[1]=43}
     if(n==='水乳交融')A.a.m[1]=58
     if(n==='守口如瓶'){delete A.a.jar;delete A.feet.jar;A.a.friend=O('👦',12)}
     if(n==='魚目混珠')for(const d of Object.values(A.a))if(d[0]==='👁️')d[0]='⚪'
@@ -1095,14 +1235,63 @@
     })
     return A
   }
+  /* 表情和小動作：依照每一段旁白的字，換上合適的表情，再加一個配合心情的小動作和頭上的小符號（！？♪…），
+     讓同一個人在不同段落有不同的樣子（老師回報：動作、表情太單一） */
+  const MOODS=[['cry',/哭|流淚|眼淚|淚汪汪|傷心/],['angry',/生氣|氣呼呼|發脾氣|罵|兇|吵架|不服氣/],['wow',/嚇|張大嘴巴|看呆|驚|吃驚|愣住|沒想到|竟然|突然|居然|大叫|哇|原來|撞|天啊|不得了/],
+    ['tired',/累|喘|大口吸氣|沒有力氣|搬不動|流汗|滿頭大汗|熱得|好熱(?!鬧|烈)|撐不住|精疲力盡/],['sad',/難過|緊張|發抖|不安|擔驚|垂頭喪氣|不舒服|不開心|不太開心|不高興|不太高興|不滿|冒冷汗|失望|擔心|後悔|嘆氣|著急|心急|害怕|委屈|孤單|可憐|不好意思|丟臉|慌|不見|找不到|弄丟|生病|痛(?!痛?快)|受傷|迷路|再也沒有|等了好久|枯|破了|壞了|輸/],
+    ['sleep',/睡著|瞌睡|睡覺|做夢|都睡了|呼呼大睡/],['happy',/開心|高興|笑|快樂|喜歡|得意|滿意|興奮|好棒|謝謝|成功|歡呼|拍手|稱讚|誇|終於|好吃|好香|甜|放心|鬆了一口氣|輕鬆|漂亮|好看|氣質|讚|贏|好玩|舒服|健康|進步|厲害|感動|溫暖|一起玩|好美|第一名|冠軍|痛快|好起來|好熱烈|好熱鬧|太好了/],
+    ['think',/想一想|想了想|想出|想到|心想|猜|奇怪|疑惑|怎麼辦|為什麼|好像|是不是|仔細|研究|發現|不懂|不明白|糊塗|一頭霧水|猜不透|不知道/]]
+  const LIVE=/👨|👩|🧑|🧒|👦|👧|👴|👵|🧓|👶|👮|👸|🤴|🙋|🙅|🏃|🐇|🐰|🐶|🐕|🐱|🐈|🐒|🐵|🐔|🐓|🐣|🐥|🐤|🐦|🕊|🐧|🐸|🐟|🐠|🐮|🐄|🐷|🐖|🐑|🐐|🐴|🐎|🐘|🐭|🐁|🐯|🐅|🦁|🐻|🐼|🦊|🐺|🐢|🦆|🦢|🐝|🐜|🕷|🦉|🐿|🦌|🐊|🐍|🦒|🦓|🐫/u
+  /* 「不再害怕」「一點也不緊張」不是害怕、緊張；先把否定的說法拿掉再判斷 */
+  const NOT=/(不再|不用|不會|一點也不|一點都不|沒有|沒|也不|不)(害怕|怕|擔心|生氣|緊張|覺得累|累|去睡覺|讓大家失望|哭)/g
+  function moodOf(t){t=t.replace(NOT,'');if(/開心|高興/.test(t)&&!/不(太|怎麼)?(開心|高興)|難過|哭/.test(t))return 'happy';for(const [m,re] of MOODS)if(re.test(t))return m;return ''}
+  const EMOTE={
+    wow:'<svg viewBox="0 0 40 40"><path d="M16 4h8l-2 21h-4z" fill="#f2b233" stroke="#6b3a1a" stroke-width="2.4" stroke-linejoin="round"/><circle cx="20" cy="32" r="3.6" fill="#f2b233" stroke="#6b3a1a" stroke-width="2.4"/></svg>',
+    think:'<svg viewBox="0 0 40 40" fill="none" stroke="#3a86c8" stroke-width="5" stroke-linecap="round"><path d="M12 13q1-9 9-9t8 8q0 6-8 9v5"/><circle cx="21" cy="34" r="1.6" fill="#3a86c8"/></svg>',
+    happy:'<svg viewBox="0 0 40 40"><path d="M16 30V8l16-4v20" fill="none" stroke="#e0603a" stroke-width="3.4" stroke-linejoin="round"/><ellipse cx="12" cy="30" rx="6" ry="4.6" fill="#e0603a"/><ellipse cx="28" cy="25" rx="6" ry="4.6" fill="#e0603a"/></svg>',
+    sad:'<svg viewBox="0 0 40 40"><path d="M20 4Q32 20 31 27a11 11 0 0 1-22 0Q8 20 20 4z" fill="#8fd0f2" stroke="#2f6f9a" stroke-width="2.4"/><path d="M15 26q0 4 4 5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    cry:'<svg viewBox="0 0 40 40"><path d="M20 4Q32 20 31 27a11 11 0 0 1-22 0Q8 20 20 4z" fill="#8fd0f2" stroke="#2f6f9a" stroke-width="2.4"/><path d="M15 26q0 4 4 5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    angry:'<svg viewBox="0 0 40 40" fill="none" stroke="#d8342a" stroke-width="4.4" stroke-linecap="round"><path d="M6 15q8 1 9-8M25 7q1 8 9 9M34 25q-8-1-9 8M15 33q-1-8-9-9"/></svg>',
+    tired:'<svg viewBox="0 0 40 40" fill="#8fd0f2" stroke="#2f6f9a" stroke-width="2"><path d="M12 6q7 9 6 14a6 6 0 0 1-12 0q0-5 6-14z"/><path d="M28 14q6 7 5 11a5 5 0 0 1-10 0q0-4 5-11z"/></svg>',
+    sleep:'<svg viewBox="0 0 40 40" fill="none" stroke="#6a5acd" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><path d="M6 8h12L6 22h12M24 22h9l-9 11h9"/></svg>'
+  }
+  function emote(stage,o,mood){
+    const svg=EMOTE[mood];if(!svg||!stage.isConnected)return
+    const size=parseFloat(o.el.style.fontSize)||60,sw=stage.clientWidth||480,sh=stage.clientHeight||270
+    const b=h('span',{class:'ia-emote','aria-hidden':'true'});b.innerHTML=svg
+    b.style.width=b.style.height=Math.round(size*.46)+'px'
+    const r=o.el.getBoundingClientRect(),st=stage.getBoundingClientRect(),bw=size*.46
+    b.style.left=Math.min(sw-bw,Math.max(0,r.left-st.left+r.width*(o.flip?.02:.72)))+'px';b.style.top=Math.max(0,r.top-st.top-bw*.45)+'px'
+    stage.appendChild(b)
+    const a=b.animate?b.animate([{opacity:0,transform:'translateY(6px) scale(.6) rotate(-8deg)'},{opacity:1,transform:'translateY(0) scale(1.08) rotate(4deg)',offset:.25},{opacity:1,transform:'translateY(-3px) scale(1) rotate(-3deg)',offset:.8},{opacity:0,transform:'translateY(-10px) scale(.9)'}],{duration:1900,easing:'ease-out'}):null
+    if(a)a.onfinish=()=>b.remove();else setTimeout(()=>b.remove(),1900)
+  }
+  /* 配合心情的身體小動作（只給這一段沒有別的動作的人，才不會打架） */
+  function gesture(o,mood,talking,b){
+    const el=o.el;if(!el.animate)return
+    const g={
+      happy:[[{transform:b},{transform:b+' translateY(-9%) rotate(-3deg)'},{transform:b+' translateY(0)'},{transform:b+' translateY(-6%) rotate(3deg)'},{transform:b}],1000],
+      wow:[[{transform:b},{transform:b+' translateY(-12%) scale(1.04)'},{transform:b+' translateY(-2%)'},{transform:b}],700],
+      sad:[[{transform:b},{transform:b+' translateY(2.5%) rotate(-3deg) scaleY(.97)'},{transform:b+' translateY(2.5%) rotate(-3deg) scaleY(.97)'},{transform:b}],1900],
+      cry:[[{transform:b},{transform:b+' translateX(-1.5%) translateY(2%)'},{transform:b+' translateX(1.5%) translateY(2%)'},{transform:b+' translateX(-1.5%) translateY(2%)'},{transform:b+' translateX(1.5%) translateY(2%)'},{transform:b}],1500],
+      angry:[[{transform:b},{transform:b+' translateX(-4%) rotate(-2deg)'},{transform:b+' translateX(4%) rotate(2deg)'},{transform:b+' translateX(-4%)'},{transform:b+' translateX(3%)'},{transform:b}],800],
+      think:[[{transform:b},{transform:b+' rotate(-6deg)'},{transform:b+' rotate(-6deg)'},{transform:b+' rotate(4deg)'},{transform:b}],2000],
+      tired:[[{transform:b},{transform:b+' rotate(4deg) translateY(2%)'},{transform:b+' rotate(-3deg) translateY(2%)'},{transform:b}],2000],
+      sleep:[[{transform:b},{transform:b+' rotate(7deg) translateY(2%)'},{transform:b+' rotate(7deg) translateY(2%)'},{transform:b}],2400],
+      nod:[[{transform:b},{transform:b+' rotate(-3deg) translateY(-1.5%)'},{transform:b},{transform:b+' rotate(3deg) translateY(-1.5%)'},{transform:b}],1300],
+      talk:[[{transform:b},{transform:b+' translateY(-2.5%) rotate(-2deg)'},{transform:b},{transform:b+' translateY(-2.5%) rotate(2deg)'},{transform:b},{transform:b+' translateY(-2%)'},{transform:b}],1500]
+    }[mood||(talking?'talk':'nod')]
+    if(g)el.animate(g[0],{duration:root.matchMedia?.('(prefers-reduced-motion: reduce)').matches?1:g[1],easing:'ease-in-out'})
+  }
   function build(x) {
     x=H3A.ui.idiomEntry?H3A.ui.idiomEntry(x):x;
-    var A = review(x,arrange(x));
+    var A = finish(x,review(x,arrange(x)));
     var stage = h('div', { class: 'ia-stage ia-' + (A.bg || 'room'), role: 'img', 'aria-label': x.idiom + '的動畫' });
-    stage.innerHTML = landscape(A.bg)+(A.back||"")+A.decor;
+    stage.innerHTML = landscape(A.bg,Object.values(A.a).some(d=>d[0]==='🌙'))+(A.back||"")+A.decor;
     var cap = h('div', { class: 'ia-cap', 'aria-live': 'polite' });
     var end = h('div', { class: 'ia-end', hidden: true }, h('strong', {}, x.idiom), h('span', {}, x.meaning));
     var actors = {};
+    function setMood(o,mood){const mk=o.el._mk;if(!mk||mk.fixed||mk.now===mood)return;mk.now=mood;o.el.innerHTML=person(mk.kind,mood,mk.shirt,mk.pants);o.fitted=false;place()}
     function place() {
       if(stage.isConnected)for(const [k,foot] of Object.entries(A.feet)){
         const o=actors[k],svg=o.el.querySelector('svg')
@@ -1125,15 +1314,18 @@
         var same = d.slice(4).filter(function (v) { return /^as:/.test(v); })[0];
         if (!o) { var ck = same ? same.slice(3) : k; o = actors[k] = { el: figure(ck, d[0], (A.a[ck] || [])[0]), size: d[3] }; if(o.el.classList.contains('ia-art') && (['shelf'].includes(d[0]) || (d[2]>=68 && /[🚗🏠🏡🚓🚚🚲🐕🧒🏪🌳🏫🏢🧸🍎📦]/u.test(d[0]))))o.el.classList.add('ia-floor');
           if(A.front.has(k))o.el.style.zIndex=3;
+          o.live=!!o.el._mk||LIVE.test(d[0]);
           if(A.feet[k])o.el.classList.remove('ia-floor');
           stage.appendChild(o.el); }
         o.el.getAnimations && o.el.getAnimations().forEach(function (an) { an.cancel(); });
-        o.el.classList.remove("stepping"); o.x = d[1]; o.y = d[2];
+        if (o.el._mk) setMood(o, o.el._mk.mood);
+        o.el.classList.remove("stepping", "ia-sit", "ia-lie"); o.x = d[1]; o.y = d[2];
         o.flip = d.indexOf('f', 4) >= 4;
         o.el.style.left = o.x + '%'; o.el.style.top = o.y + '%';
         o.el.style.transform = 'translate(-50%, -50%)' + (o.flip ? ' scaleX(-1)' : '');
         o.el.style.opacity = d.indexOf('h', 4) >= 4 ? '0' : '1';
       });
+      stage.querySelectorAll('.ia-emote').forEach(function (e) { e.remove(); });
       cap.textContent = ''; end.hidden = true;
       place();
     }
@@ -1147,8 +1339,11 @@
         case 'in': return anim(el, [{ opacity: 0, transform: b + ' scale(.94)' }, { opacity: 1, transform: b + ' scale(1)' }], 500, true).then(function () { if (run !== token) return; el.style.opacity = '1'; });
         case 'out': return anim(el, [{ opacity: 1 }, { opacity: 0 }], 500, true).then(function () { if (run !== token) return; el.style.opacity = '0'; });
         case 'mv':
+          if (!arg) arg = [Math.max(8, Math.min(92, o.x + (o.x > 50 ? -12 : 12))), o.y, 1000];
           var from = { left: o.x + '%', top: o.y + '%' }, to = { left: arg[0] + '%', top: arg[1] + '%' };
           o.x = arg[0]; o.y = arg[1];
+          /* 動物跑起來會一蹦一蹦的，不是平平滑過去 */
+          if (o.live && !el._mk && el.animate && !(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches)) { var hops = Math.max(2, Math.round((arg[2] || 1200) / 260)); el.animate([{ transform: b }, { transform: b + ' translateY(-14%) rotate(' + (arg[0] < from.left.slice(0, -1) ? -6 : 6) + 'deg)' }, { transform: b }], { duration: (arg[2] || 1200) / hops, iterations: hops, easing: 'ease-out' }); }
           return anim(el, [from, to], arg[2] || 1200, true).then(function () { if (run !== token) return; el.classList.remove('stepping'); el.style.left = to.left; el.style.top = to.top; });
         case 'shine': return anim(el,[{filter:'brightness(1)'},{filter:'brightness(1.24) saturate(1.3)'},{filter:'brightness(1)'}],1100);
         case 'shoot': {const frames=[{left:o.x+'%',top:o.y+'%'},{left:'56%',top:'16%'},{left:arg[0]+'%',top:arg[1]+'%'}];o.x=arg[0];o.y=arg[1];return anim(el,frames,arg[2],true).then(()=>{if(run===token){el.style.left=arg[0]+'%';el.style.top=arg[1]+'%'}})}case 'rein': return anim(el,[{transform:b},{transform:b+' rotate(-4deg) translateY(-1%)'},{transform:b}],700);case 'tryWing': return anim(el,[{transform:b},{transform:b+' translateY(-10%)'},{transform:b}],800);case 'jump': return anim(el, [{ transform: b }, { transform: b + ' translateY(-30%)' }, { transform: b }, { transform: b + ' translateY(-30%)' }, { transform: b }], 900);
@@ -1159,6 +1354,7 @@
         case 'spin': return anim(el, [{ transform: b + ' rotate(0)' }, { transform: b + ' rotate(360deg)' }], 900);
         case 'bow': return anim(el, [{ transform: b }, { transform: b + ' rotate(18deg)' }, { transform: b + ' rotate(18deg)' }, { transform: b }], 1200);
         case 'fall': return anim(el, [{ transform: b }, { transform: b + ' rotate(85deg) translateX(20%)' }], 700, true);
+        case 'up': el.getAnimations().forEach(function (an) { an.cancel(); }); return anim(el, [{ transform: b + ' rotate(60deg)' }, { transform: b }], 500);
         case 'grow': return anim(el, [{ transform: b }, { transform: b + ' scale(' + (arg || 1.6) + ')' }], 700, true);
       }
       return Promise.resolve();
@@ -1173,11 +1369,27 @@
         chain = chain.then(function () {
           if (my !== token) return;
           cap.textContent = seg[0];
+          var mood=moodOf(seg[0]),talking=/「|說|問|叫|喊|告訴|回答|唸|念|唱/.test(seg[0]),busy=new Set((seg[1]||[]).filter(t=>!['in','out','mood'].includes(t[0])).map(t=>t[1]))
+          var involved=(seg[1]||[]).filter(t=>t[0]!=='mood').map(t=>t[1]).filter(k=>actors[k]&&actors[k].live),people=Object.keys(actors).filter(k=>actors[k].live&&(actors[k].el.style.opacity!=='0'||involved.includes(k)))
+          /* 旁白說坐下就坐下、說站起來就站起來；說跳、跑、走、鞠躬，沒有別的動作的人就做一下（老師回報：說坐下卻沒坐，圖文不符） */
+          var pose=/站起|起身|站了起來|爬起來|起床/.test(seg[0])?'stand':/坐(?!飛機|車|船|火車|公車|捷運)/.test(seg[0])?'sit':/跳/.test(seg[0])?'jump':/鞠躬|彎腰|低頭/.test(seg[0])?'bow':/跑|走|散步|趕/.test(seg[0])?'walk':''
+          var leaving=new Set((seg[1]||[]).filter(t=>t[0]==='out').map(t=>t[1]))
+          var who=[...new Set(involved.concat(people))].filter(k=>!leaving.has(k))
+          /* 旁白只講某個人的心情時，只有他變臉，旁邊的人不跟著難過、生氣；開心會一起開心 */
+          var focus=who.filter(k=>involved.includes(k)),together=!focus.length||/大家|他們|她們|牠們|兩個|兩人|三個|一起|互相|每個人|每一個人|全班|全家|同學們|我們|隊/.test(seg[0])
+          var feel={};(seg[1]||[]).forEach(t=>{if(t[0]==='mood')feel[t[1]]=t[2]})
+          var allMood=mood,allTalk=talking
+          /* 躺下就真的躺下，直到他又動起來 */
+          var lying=/躺/.test(seg[0])&&!/沒有躺|不躺/.test(seg[0])?(focus.length?focus:who).slice(0,1):[]
+          ;(seg[1]||[]).forEach(t=>{if(['mv','jump','bow','fall','bob'].includes(t[0])&&actors[t[1]]&&!lying.includes(t[1]))actors[t[1]].el.classList.remove('ia-lie')})
+          lying.forEach(k=>setTimeout(()=>{if(my===token)actors[k].el.classList.add('ia-lie')},700))
+          who.forEach(function(k,i){var o=actors[k];if(o.el.classList.contains('ia-lie'))return;var mine=together||focus.includes(k),mood=k in feel?feel[k]:mine||allMood==='happy'?allMood:'',talking=mine&&allTalk;if(o.el._mk&&o.el._mk.fixed)return;if(o.el._mk)setMood(o,mood||o.el._mk.mood);setTimeout(function(){if(my!==token)return;if(mood)emote(stage,o,mood);if(o.el._mk&&(pose==='sit'||pose==='stand')){const sit=()=>{if(my===token)o.el.classList.toggle('ia-sit',pose==='sit')};paths.get(k)?paths.get(k).then(sit):sit()}if(!busy.has(k)){if(pose==='jump')act(['jump',k]);else if(pose==='bow')act(['bow',k]);else if(pose==='walk'&&o.el._mk&&!o.el.classList.contains('ia-sit')){o.el.classList.add('stepping');setTimeout(()=>{if(!busy.has(k))o.el.classList.remove('stepping')},1300);gesture(o,mood,talking,base(o))}else gesture(o,mood,talking,base(o))}},i*220+(involved.includes(k)?450:120))})
           // 同一位演員要依序走完各段路，不同演員仍同步移動。
           const paths=new Map()
           var acts=(seg[1] || []).map(step=>{
-            if(step[0]!=='mv')return act(step)
             const prior=paths.get(step[1])
+            /* 同一個人先移動、再做別的動作（例如兔子衝過去，撞到才倒下） */
+            if(step[0]!=='mv')return prior&&!['in','out'].includes(step[0])?prior.then(()=>my===token?act(step):undefined):act(step)
             const next=prior?prior.then(()=>my===token?act(step):undefined):act(step)
             paths.set(step[1],next)
             return next
@@ -1189,7 +1401,7 @@
         if (my !== token) return;
         end.hidden = false; cap.textContent = '';
         return H3A.tts.speak(x.idiom + '。' + x.meaning);
-      }).then(function () { if (my === token) btn.textContent = '▶ 再看一次'; });
+      }).then(function () { if (my === token) { token++; btn.textContent = '▶ 再看一次'; } });
     }
     function stop() { token++; H3A.tts.stop(); reset(); btn.textContent = '▶ 看動畫'; }
     var btn = h('button', { type: 'button', class: 'btn-secondary ia-play', onclick: function () { if (btn.textContent === '⏹ 停止') stop(); else play(); } }, '▶ 看動畫');
@@ -1206,5 +1418,61 @@
     return box;
   }
 
-  H3A.ui.idiomAnim = function (x) { return x && x.anim && x.anim.s ? build(x) : null; };
+  /* 各課資料裡「移動」有三種寫法：['mv',誰,[x,y,毫秒]]、['mv',誰,x,y,毫秒]、['mv',誰]（沒寫去哪裡）。
+     統一成第一種；沒寫去哪裡的，就走到離他最近的那個東西旁邊（例如兔子衝向樹樁）。 */
+  function tidy(x){
+    const y=JSON.parse(JSON.stringify(x)),a=y.anim.a||{}
+    for(const seg of y.anim.s||[])for(const t of seg[1]||[]){
+      if(t[0]!=='mv'||Array.isArray(t[2]))continue
+      if(typeof t[2]==='number'){t.splice(2,t.length-2,[t[2],typeof t[3]==='number'?t[3]:(a[t[1]]||[])[2],t[4]||1200]);continue}
+      const me=a[t[1]];if(!me){t.length=2;continue}
+      let best=null,dist=1e9
+      for(const [k,o] of Object.entries(a))if(k!==t[1]&&!(o||[]).slice(4).includes('h')){const d=Math.abs(o[1]-me[1]);if(d<dist&&d>4){dist=d;best=o}}
+      const tx=best?best[1]+(best[1]<me[1]?1:-1)*Math.min(10,(best[3]||12)*.6):Math.max(8,Math.min(92,me[1]+(me[1]>50?-12:12)))
+      t[2]=[Math.round(tx),me[2],1000]
+    }
+    appear(a,y.anim.s)
+    return y
+  }
+  /* 後來才登場的東西，一開始先藏起來（老師回報：圖文不符） */
+  function appear(a,s,only){
+    const seen=new Set()
+    ;(s||[]).forEach((seg,i)=>{
+      const add=[]
+      for(const t of seg[1]||[]){
+        const d=a[t[1]];if(!d||t[0]==='mood'||seen.has(t[1]))continue
+        seen.add(t[1])
+        if(i<1||d.slice(4).includes('h')||only&&!only.has(t[1]))continue
+        if(t[0]==='in'||t[0]==='pop'||t[0]==='deliver'){d.push('h');if(t[0]==='pop')add.push(['in',t[1]])}
+      }
+      if(add.length)seg[1]=add.concat(seg[1])
+    })
+  }
+  /* 課程資料的 anim.fix：排好版以後再補的角色和動作，讓畫面跟旁白對得起來。
+     bg：整個重畫背景；a：增加或換掉角色（null 是拿掉）；at：只換位置；s：{第幾段: 動作} */
+  function finish(x,A){
+    const f=x.anim.fix;if(!f)return A
+    const fix=JSON.parse(JSON.stringify(f))
+    if(fix.bg)A={bg:fix.bg,a:{},s:A.s.map(r=>[r[0],[]]),feet:{},front:new Set(),decor:'',back:''}
+    for(const [k,d] of Object.entries(fix.a||{})){delete A.feet[k];if(d)A.a[k]=d;else delete A.a[k]}
+    for(const [k,p] of Object.entries(fix.at||{}))if(A.a[k]){A.a[k][1]=p[0];A.a[k][2]=p[1];delete A.feet[k]}
+    for(const [i,steps] of Object.entries(fix.s||{}))if(A.s[i-1])A.s[i-1][1]=steps
+    A.s.forEach(r=>{r[1]=(r[1]||[]).filter(t=>A.a[t[1]])})
+    appear(A.a,A.s,new Set(Object.keys(fix.a||{}).filter(k=>fix.a[k])))
+    /* 還藏著就要做動作的，先讓他登場 */
+    const shown=new Set(Object.keys(A.a).filter(k=>!A.a[k].slice(4).includes('h')))
+    for(const r of A.s){
+      const add=[]
+      for(const t of r[1]){
+        if(['in','deliver'].includes(t[0]))shown.add(t[1])
+        else if(!['out','mood'].includes(t[0])&&!shown.has(t[1])&&!r[1].some(u=>u[1]===t[1]&&['in','deliver'].includes(u[0]))){add.push(['in',t[1]]);shown.add(t[1])}
+      }
+      r[1]=add.concat(r[1])
+    }
+    return A
+  }
+  H3A.ui.propArt = propArt;
+  H3A.ui.idiomAnim = function (x) { return x && x.anim && x.anim.s ? build(tidy(x)) : null; };
+  /* 給自動檢查用：取得實際要演的角色和每一段動作（不畫畫面） */
+  H3A.ui.idiomPlan = function (x) { if (!x || !x.anim || !x.anim.s) return null; x = tidy(x); x = H3A.ui.idiomEntry ? H3A.ui.idiomEntry(x) : x; var A = finish(x, review(x, arrange(x))); return { bg: A.bg, a: A.a, s: A.s }; };
 })(this);

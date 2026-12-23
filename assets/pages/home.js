@@ -1,4 +1,4 @@
-/* 首頁：選學期（三上／三下），下面是那個學期的課次清單，只有開放的課可以點 */
+/* 首頁：選哪一冊（二下、三上、三下、四下、五下、六下），下面是那一冊的課次清單，只有開放的課可以點 */
 (function (root) {
   var H3A = root.H3A; var h = H3A.ui.h;
   H3A.pages = H3A.pages || {};
@@ -9,16 +9,16 @@
      下次打開網站才照預設規則（H3A.terms.defaultTerm，選過但沒有課的學期不算數）。恐龍頁也用這兩個 */
   var picked = 0;
   H3A.currentTerm = function () { return picked || H3A.terms.defaultTerm(root.H3A_LESSONS || [], H3A.store.get('term', 0)); };
-  H3A.pickTerm = function (t) { picked = t; H3A.store.set('term', H3A.terms.saveTerm(root.H3A_LESSONS || [], t)); };
+  H3A.pickTerm = function (t) { picked = H3A.terms.norm(t) || 'L'; H3A.store.set('term', H3A.terms.saveTerm(root.H3A_LESSONS || [], t)); };
   H3A.pages.home = function (main, ctx) {
     var grid = h('div', { class: 'lesson-grid' });
     var petWho = ctx.settings.mode === 'class' ? 'class' : (ctx.settings.student || 'guest');
-    /* 三上、三下同一個網站（老師要求）：上方兩個大按鈕切換學期，記住這台裝置上次選的；
-       沒選過的話，三下有開放的課就先看三下，不然看三上 */
+    /* 各年級同一個網站（老師要求）：上方大按鈕切換哪一冊，記住這台裝置上次選的；
+       沒選過的話，三下有開放的課就先看三下，不然看三上。三上、三下一定有按鈕，其他冊有課才出現 */
     var T = H3A.terms, all = root.H3A_LESSONS || [];
     var term = H3A.currentTerm();
-    main.appendChild(h('div', { class: 'term-tabs', role: 'group', 'aria-label': '選學期' }, [1, 2].map(function (t) {
-      return h('button', { type: 'button', class: 'term-tab' + (t === term ? ' is-on' : ''), 'data-term': String(t), 'aria-pressed': t === term ? 'true' : 'false',
+    main.appendChild(h('div', { class: 'term-tabs', role: 'group', 'aria-label': '選學期' }, T.booksIn(all).map(function (t) {
+      return h('button', { type: 'button', class: 'term-tab' + (t === term ? ' is-on' : ''), 'data-term': t, 'aria-pressed': t === term ? 'true' : 'false',
         onclick: function () { H3A.pickTerm(t); ctx.go('#/'); } }, T.termName(t));
     })));
     var shown = T.ofTerm(all, term);

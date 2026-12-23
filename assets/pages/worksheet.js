@@ -73,6 +73,8 @@
   }
 
   /* 標題加上年級（老師要求：同時印不同年級同一課才不會搞混）；三上、三下同一個網站，年級和學期從課次編號算出來 */
+  /* 造詞的寫法看年級（老師要求）：四到六年級寫部首，二、三年級寫注音；config.js 有設定 worksheetMakeword 就照設定 */
+  function makewordOf(id) { return (root.H3A_CONFIG || {}).worksheetMakeword || (/^[SWX]/.test(String(id || '')) ? 'radical' : undefined); }
   function gradeName(meta) { return H3A.terms.gradeTerm(meta.id); }
   /* 標題：課名維持原本大小，年級、第幾課、學輔班學習單縮小，加注音時才不會擠到第二行（老師要求） */
   function titleNode(meta, tail) {
@@ -333,11 +335,11 @@
     }
     function draw() {
       H3A.ui.clear(controls); H3A.ui.clear(preview);
-      var avail = H3A.worksheet.available(words(), state.lesson, { makeword: (root.H3A_CONFIG || {}).worksheetMakeword });
+      var avail = H3A.worksheet.available(words(), state.lesson, { makeword: makewordOf(state.id) });
       if (!state.keys) state.keys = avail.map(function (s) { return s.key; });
       var select = h('select', { class: 'ws-lesson', onchange: function (e) { state.id = e.target.value; state.keys = null; state.seed = 1; load(); } },
-        /* 課次分三上、三下兩組（老師要求：同一個網站放兩個學期） */
-        [1, 2].map(function (t) {
+        /* 課次照冊分組（老師要求：同一個網站放各年級） */
+        H3A.terms.BOOKS.map(function (b) { return b.k; }).map(function (t) {
           var ls = H3A.terms.ofTerm(list, t);
           return ls.length ? h('optgroup', { label: H3A.terms.termName(t) }, ls.map(function (l) {
             return h('option', { value: l.id, selected: l.id === state.id }, '第 ' + H3A.terms.lessonNo(l.id) + ' 課 ' + l.title);
@@ -375,7 +377,7 @@
       pageStyle(state.land || state.vert);
       var meta = list.filter(function (l) { return l.id === state.id; })[0];
       var sections = H3A.worksheet.build(words(), state.keys, state.seed, state.lesson,
-        { makeword: (root.H3A_CONFIG || {}).worksheetMakeword, level: state.level, lessonId: state.id });
+        { makeword: makewordOf(state.id), level: state.level, lessonId: state.id });
       if (!sections.length) { preview.appendChild(h('p', { class: 'notice' }, '請至少選一種題型。')); return; }
       var made = paper(meta, sections, state);
       /* 網站沒開注音時，學習單要印注音也要標好破音字的讀音 */
