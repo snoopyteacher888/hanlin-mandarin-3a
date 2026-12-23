@@ -10,7 +10,6 @@
   
   var SHIRTS = ['#E0603A', '#3A86C8', '#F2B233', '#5BAA5B', '#9A6BC4', '#E07AA8', '#2E9E9A'];
   var PANTS = ['#3B4A6B', '#6B4E3B', '#4A4A4A', '#2F5D8A'];
-  var SKIN = '#FBD9B9', HAIR = '#4A3222', GREY = '#C9C9C9', INK = '#3A2A22';
   Object.assign(KIND,{'👩‍🏫':'woman','👨‍🏫':'man','👨‍🌾':'man','🧑‍🌾':'man','👩‍🌾':'woman','👷':'man','🧑‍🎓':'teen','🧑‍🔬':'woman','👩‍🔬':'woman','🕵️':'man','🕵':'man','👨‍🎨':'man','👩‍🎨':'woman','💂':'man','🤷':'teen','⛹️':'boy','🤸':'girl','🚣':'man','🏇':'man','👫':'kid','🙏':'kid','👋':'kid','🧑‍🍳':'man','👨‍🍳':'man','👩‍🍳':'woman','👨‍⚕️':'man','👩‍⚕️':'woman','🧑‍💻':'teen','🧑‍🚀':'teen','🧑‍🎨':'woman','🧑‍🎤':'girl','🧑‍💼':'man','🧕':'woman','🙆':'girl','🙇':'boy','🧍':'teen','🚶':'teen'})
   Object.assign(FACE,{'😮‍💨':'tired','😬':'sad','😌':'happy','😫':'tired','🤑':'happy','😀':'happy','😃':'happy','🤩':'happy','😉':'happy','😈':'smirk','😁':'happy','🙁':'sad','☹️':'sad','😖':'tired','😩':'tired','😪':'sleep','🥺':'sad','😯':'wow','🤗':'happy','😇':'happy','🥳':'happy','😜':'happy'})
   /* 沒有自己畫的動物，先借長得像的；再沒有的才畫新的（兔子、羊、老鼠、青蛙、烏龜、蜜蜂） */

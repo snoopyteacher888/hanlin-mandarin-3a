@@ -32,11 +32,11 @@ const imgOk = f => fs.existsSync(path.join(__dirname, '../../images/L06', f)) ||
 
 test('batch B counts', () => {
   const p = W.phrase;
-  assert.equal(p.pick.length, 8); assert.equal(p.say.length, 2); assert.equal(p.choose.length, 4); assert.equal(p.make.length, 2);
+  assert.equal(p.pick.length, 8); assert.equal(p.say.length, 2); assert.equal(p.choose.length, 4); assert.equal(p.make.length, 4);
   assert.deepEqual(p.words.map(x => x.word), ['混合', '斷裂']);
   assert.deepEqual(W.pattern.map(x => x.key), ['zhiyao', 'ruguo']);
   for (const pt of W.pattern) {
-    assert.equal(pt.match.length, 3); assert.equal(pt.conj.length, 3); assert.equal(pt.half.length, 2); assert.equal(pt.whole.length, 1);
+    assert.equal(pt.match.length, 3); assert.equal(pt.conj.length, 3); assert.equal(pt.half.length, 3); assert.equal(pt.whole.length, 2);
   }
   assert.deepEqual(W.rhetoric.cards.map(c => c.name), ['擬人', '譬喻', '疊字', '設問']);
   assert.equal(W.rhetoric.quiz.length, 8);
