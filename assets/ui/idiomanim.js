@@ -1252,6 +1252,8 @@
           if (!arg) arg = [Math.max(8, Math.min(92, o.x + (o.x > 50 ? -12 : 12))), o.y, 1000];
           var from = { left: o.x + '%', top: o.y + '%' }, to = { left: arg[0] + '%', top: arg[1] + '%' };
           o.x = arg[0]; o.y = arg[1];
+          /* 動物跑起來會一蹦一蹦的，不是平平滑過去 */
+          if (o.live && !el._mk && el.animate && !(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches)) { var hops = Math.max(2, Math.round((arg[2] || 1200) / 260)); el.animate([{ transform: b }, { transform: b + ' translateY(-14%) rotate(' + (arg[0] < from.left.slice(0, -1) ? -6 : 6) + 'deg)' }, { transform: b }], { duration: (arg[2] || 1200) / hops, iterations: hops, easing: 'ease-out' }); }
           return anim(el, [from, to], arg[2] || 1200, true).then(function () { if (run !== token) return; el.classList.remove('stepping'); el.style.left = to.left; el.style.top = to.top; });
         case 'shine': return anim(el,[{filter:'brightness(1)'},{filter:'brightness(1.24) saturate(1.3)'},{filter:'brightness(1)'}],1100);
         case 'shoot': {const frames=[{left:o.x+'%',top:o.y+'%'},{left:'56%',top:'16%'},{left:arg[0]+'%',top:arg[1]+'%'}];o.x=arg[0];o.y=arg[1];return anim(el,frames,arg[2],true).then(()=>{if(run===token){el.style.left=arg[0]+'%';el.style.top=arg[1]+'%'}})}case 'rein': return anim(el,[{transform:b},{transform:b+' rotate(-4deg) translateY(-1%)'},{transform:b}],700);case 'tryWing': return anim(el,[{transform:b},{transform:b+' translateY(-10%)'},{transform:b}],800);case 'jump': return anim(el, [{ transform: b }, { transform: b + ' translateY(-30%)' }, { transform: b }, { transform: b + ' translateY(-30%)' }, { transform: b }], 900);
@@ -1284,12 +1286,13 @@
           var pose=/站起|起身|站了起來|爬起來|起床/.test(seg[0])?'stand':/坐/.test(seg[0])?'sit':/跳/.test(seg[0])?'jump':/鞠躬|彎腰|低頭/.test(seg[0])?'bow':/跑|走|散步|趕/.test(seg[0])?'walk':''
           var leaving=new Set((seg[1]||[]).filter(t=>t[0]==='out').map(t=>t[1]))
           var who=[...new Set(involved.concat(people))].filter(k=>!leaving.has(k))
-          who.forEach(function(k,i){var o=actors[k];if(o.el._mk&&o.el._mk.fixed)return;if(o.el._mk)setMood(o,mood||o.el._mk.mood);setTimeout(function(){if(my!==token)return;if(mood)emote(stage,o,mood);if(o.el._mk&&(pose==='sit'||pose==='stand'))o.el.classList.toggle('ia-sit',pose==='sit');if(!busy.has(k)){if(pose==='jump')act(['jump',k]);else if(pose==='bow')act(['bow',k]);else if(pose==='walk'&&o.el._mk&&!o.el.classList.contains('ia-sit')){o.el.classList.add('stepping');setTimeout(()=>{if(!busy.has(k))o.el.classList.remove('stepping')},1300);gesture(o,mood,talking,base(o))}else gesture(o,mood,talking,base(o))}},i*220+(involved.includes(k)?450:120))})
+          who.forEach(function(k,i){var o=actors[k];if(o.el._mk&&o.el._mk.fixed)return;if(o.el._mk)setMood(o,mood||o.el._mk.mood);setTimeout(function(){if(my!==token)return;if(mood)emote(stage,o,mood);if(o.el._mk&&(pose==='sit'||pose==='stand')){const sit=()=>{if(my===token)o.el.classList.toggle('ia-sit',pose==='sit')};paths.get(k)?paths.get(k).then(sit):sit()}if(!busy.has(k)){if(pose==='jump')act(['jump',k]);else if(pose==='bow')act(['bow',k]);else if(pose==='walk'&&o.el._mk&&!o.el.classList.contains('ia-sit')){o.el.classList.add('stepping');setTimeout(()=>{if(!busy.has(k))o.el.classList.remove('stepping')},1300);gesture(o,mood,talking,base(o))}else gesture(o,mood,talking,base(o))}},i*220+(involved.includes(k)?450:120))})
           // 同一位演員要依序走完各段路，不同演員仍同步移動。
           const paths=new Map()
           var acts=(seg[1] || []).map(step=>{
-            if(step[0]!=='mv')return act(step)
             const prior=paths.get(step[1])
+            /* 同一個人先移動、再做別的動作（例如兔子衝過去，撞到才倒下） */
+            if(step[0]!=='mv')return prior&&!['in','out'].includes(step[0])?prior.then(()=>my===token?act(step):undefined):act(step)
             const next=prior?prior.then(()=>my===token?act(step):undefined):act(step)
             paths.set(step[1],next)
             return next
@@ -1318,5 +1321,20 @@
     return box;
   }
 
-  H3A.ui.idiomAnim = function (x) { return x && x.anim && x.anim.s ? build(x) : null; };
+  /* 各課資料裡「移動」有三種寫法：['mv',誰,[x,y,毫秒]]、['mv',誰,x,y,毫秒]、['mv',誰]（沒寫去哪裡）。
+     統一成第一種；沒寫去哪裡的，就走到離他最近的那個東西旁邊（例如兔子衝向樹樁）。 */
+  function tidy(x){
+    const y=JSON.parse(JSON.stringify(x)),a=y.anim.a||{}
+    for(const seg of y.anim.s||[])for(const t of seg[1]||[]){
+      if(t[0]!=='mv'||Array.isArray(t[2]))continue
+      if(typeof t[2]==='number'){t.splice(2,t.length-2,[t[2],typeof t[3]==='number'?t[3]:(a[t[1]]||[])[2],t[4]||1200]);continue}
+      const me=a[t[1]];if(!me){t.length=2;continue}
+      let best=null,dist=1e9
+      for(const [k,o] of Object.entries(a))if(k!==t[1]&&!(o||[]).slice(4).includes('h')){const d=Math.abs(o[1]-me[1]);if(d<dist&&d>4){dist=d;best=o}}
+      const tx=best?best[1]+(best[1]<me[1]?1:-1)*Math.min(10,(best[3]||12)*.6):Math.max(8,Math.min(92,me[1]+(me[1]>50?-12:12)))
+      t[2]=[Math.round(tx),me[2],1000]
+    }
+    return y
+  }
+  H3A.ui.idiomAnim = function (x) { return x && x.anim && x.anim.s ? build(tidy(x)) : null; };
 })(this);
