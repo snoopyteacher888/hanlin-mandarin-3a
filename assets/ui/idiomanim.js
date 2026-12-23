@@ -68,6 +68,10 @@
   .ia-cap{background:#fffaf0;border-radius:10px;padding:4px 14px;box-shadow:inset 0 -2px 0 #f0e2c6}
   .ia-cap:empty{background:none;box-shadow:none}
   .ia-end{background:#fffaf0;border:2px dashed #e7c999}
+  .ia-stage .ia-person .p-body,.ia-stage .ia-person .p-leg{transition:transform .55s ease-in-out}
+  .ia-stage .ia-sit .p-body{animation:none!important;transform:translateY(27px)}
+  .ia-stage .ia-sit .p-leg{animation:none!important;transform:translateY(27px) rotate(74deg)}
+  .ia-stage .ia-sit .p-leg path,.ia-stage .ia-sit .p-leg rect{transition:none}
   .ia-stage .ia-emote{position:absolute;z-index:5;pointer-events:none;filter:drop-shadow(0 1px 0 #fff) drop-shadow(0 0 1px #fff)}
   .ia-stage .ia-emote svg{width:100%;height:100%;display:block}
   @media(prefers-reduced-motion:reduce){.ia-stage[data-boil] .ia-set{filter:url(#iaCrayon0)} .ia-stage[data-boil] .ia-actor svg{filter:url(#iaWob0)}}
@@ -1225,7 +1229,7 @@
           stage.appendChild(o.el); }
         o.el.getAnimations && o.el.getAnimations().forEach(function (an) { an.cancel(); });
         if (o.el._mk) setMood(o, o.el._mk.mood);
-        o.el.classList.remove("stepping"); o.x = d[1]; o.y = d[2];
+        o.el.classList.remove("stepping", "ia-sit"); o.x = d[1]; o.y = d[2];
         o.flip = d.indexOf('f', 4) >= 4;
         o.el.style.left = o.x + '%'; o.el.style.top = o.y + '%';
         o.el.style.transform = 'translate(-50%, -50%)' + (o.flip ? ' scaleX(-1)' : '');
@@ -1276,9 +1280,11 @@
           cap.textContent = seg[0];
           var mood=moodOf(seg[0]),talking=/「|說|問|叫|喊|告訴|回答|唸|念|唱/.test(seg[0]),busy=new Set((seg[1]||[]).filter(t=>t[0]!=='in'&&t[0]!=='out').map(t=>t[1]))
           var involved=(seg[1]||[]).map(t=>t[1]).filter(k=>actors[k]&&actors[k].live),people=Object.keys(actors).filter(k=>actors[k].live&&(actors[k].el.style.opacity!=='0'||involved.includes(k)))
+          /* 旁白說坐下就坐下、說站起來就站起來；說跳、跑、走、鞠躬，沒有別的動作的人就做一下（老師回報：說坐下卻沒坐，圖文不符） */
+          var pose=/站起|起身|站了起來|爬起來|起床/.test(seg[0])?'stand':/坐/.test(seg[0])?'sit':/跳/.test(seg[0])?'jump':/鞠躬|彎腰|低頭/.test(seg[0])?'bow':/跑|走|散步|趕/.test(seg[0])?'walk':''
           var leaving=new Set((seg[1]||[]).filter(t=>t[0]==='out').map(t=>t[1]))
           var who=[...new Set(involved.concat(people))].filter(k=>!leaving.has(k))
-          who.forEach(function(k,i){var o=actors[k];if(o.el._mk&&o.el._mk.fixed)return;if(o.el._mk)setMood(o,mood||o.el._mk.mood);setTimeout(function(){if(my!==token)return;if(mood)emote(stage,o,mood);if(!busy.has(k))gesture(o,mood,talking,base(o))},i*220+(involved.includes(k)?450:120))})
+          who.forEach(function(k,i){var o=actors[k];if(o.el._mk&&o.el._mk.fixed)return;if(o.el._mk)setMood(o,mood||o.el._mk.mood);setTimeout(function(){if(my!==token)return;if(mood)emote(stage,o,mood);if(o.el._mk&&(pose==='sit'||pose==='stand'))o.el.classList.toggle('ia-sit',pose==='sit');if(!busy.has(k)){if(pose==='jump')act(['jump',k]);else if(pose==='bow')act(['bow',k]);else if(pose==='walk'&&o.el._mk&&!o.el.classList.contains('ia-sit')){o.el.classList.add('stepping');setTimeout(()=>{if(!busy.has(k))o.el.classList.remove('stepping')},1300);gesture(o,mood,talking,base(o))}else gesture(o,mood,talking,base(o))}},i*220+(involved.includes(k)?450:120))})
           // 同一位演員要依序走完各段路，不同演員仍同步移動。
           const paths=new Map()
           var acts=(seg[1] || []).map(step=>{
