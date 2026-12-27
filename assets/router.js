@@ -2,7 +2,7 @@
 (function (root) {
   var H3A = root.H3A;
   var h = H3A.ui.h;
-  var ACTIVITIES = ['read', 'readaloud', 'map', 'quiz', 'review', 'test', 'hanzi', 'vocab', 'charword', 'sentence', 'similar', 'listen', 'phrase', 'pattern', 'rhetoric', 'idiom', 'feedback', 'redo', 'team'];
+  var ACTIVITIES = ['read', 'readaloud', 'map', 'quiz', 'review', 'test', 'hanzi', 'vocab', 'charword', 'sentence', 'similar', 'listen', 'phrase', 'pattern', 'rhetoric', 'idiom', 'gist', 'feedback', 'redo', 'team'];
   /* 用不到課文的頁面（課次選單、字詞練習、錯題複習） */
   var NO_TEXT = [null, 'hanzi', 'vocab', 'charword', 'sentence', 'similar', 'listen', 'phrase', 'pattern', 'rhetoric', 'idiom', 'feedback', 'redo', 'review', 'team'];
   var renderToken = 0;

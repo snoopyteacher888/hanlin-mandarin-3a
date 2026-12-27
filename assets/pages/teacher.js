@@ -56,7 +56,7 @@
     });
     var fStu = h('select', { class: 'big-select', 'aria-label': '學生' }, h('option', { value: '' }, '全部學生'));
     var fAct = h('select', { class: 'big-select', 'aria-label': '活動' }, h('option', { value: '' }, '全部活動'),
-      ['read', 'readaloud', 'map', 'quiz', 'review', 'test', 'hanzi', 'vocab', 'charword', 'sentence', 'similar', 'listen', 'phrase', 'pattern', 'rhetoric', 'challenge', 'idiom'].map(function (a) { return h('option', { value: a }, H3A.pages.activityTitle(a)); }));
+      ['read', 'readaloud', 'map', 'quiz', 'review', 'test', 'hanzi', 'vocab', 'charword', 'sentence', 'similar', 'listen', 'phrase', 'pattern', 'rhetoric', 'gist', 'challenge', 'idiom'].map(function (a) { return h('option', { value: a }, H3A.pages.activityTitle(a)); }));
     /* 三上、三下同一個網站（老師要求）：先選學期再看；預設跟首頁一樣 */
     var fTerm = h('select', { class: 'big-select', 'aria-label': '學期' },
       h('option', { value: '' }, '全部學期'), h('option', { value: '1' }, '三上'), h('option', { value: '2' }, '三下'));
@@ -187,7 +187,7 @@
     }
     function qTextIn(id, lesson, lessonId) {
       if (lesson) {
-        var q = lesson.quiz.concat(lesson.testExtra, lesson.talk || []).filter(function (x) { return x.id === id; })[0];
+        var q = lesson.quiz.concat(lesson.testExtra, lesson.talk || [], H3A.reviewgen.gistItems(lesson)).filter(function (x) { return x.id === id; })[0];
         if (q) return q.prompt;
         var map = lesson.storyMap;
         if (map && id === 'tail') return '課文地圖：結論';
