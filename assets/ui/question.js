@@ -100,7 +100,7 @@
     function show() {
       var q = questions[idx];
       if (q.type === 'learn') return showLearn(q);
-      var speak = q.type === 'speak' || q.type === 'order' || q.type === 'fix' || q.type === 'match' || q.type === 'fill';
+      var speak = q.type === 'speak' || q.type === 'order' || q.type === 'fix' || q.type === 'match' || q.type === 'fill' || q.type === 'sort';
       var hs = speak ? null : H3A.hints.create(q.options.length - (q.alsoRight || []).length, q.answer);
       var hints = speak ? q.hints : q.hints || (ctx.lesson && q.evidence ? H3A.wordq.readingHints(ctx.lesson, q, ctx.words) : null) ||
         { h1: { text: '再想想看。' }, h2: { text: '再仔細看一次題目。' }, teach: { text: '答案是「' + q.options[q.answer].text + '」。' } };
@@ -217,8 +217,9 @@
       }
 
       var bulb = practice && !speak ? h('button', { type: 'button', class: 'hint-btn', 'aria-label': '提示', onclick: askHint }, '💡') : null;
-      var grid = h('div', { class: q.type === 'order' ? 'order-area' : q.type === 'fix' ? 'fix-area' : q.type === 'match' ? 'match-area' : q.type === 'fill' ? 'fill-area' : speak ? 'speak-area' : 'options' + (q.list ? ' list' : '') + (q.optionsClass ? ' ' + q.optionsClass : '') });
+      var grid = h('div', { class: q.type === 'order' ? 'order-area' : q.type === 'fix' ? 'fix-area' : q.type === 'match' ? 'match-area' : q.type === 'fill' ? 'fill-area' : q.type === 'sort' ? 'sort-area' : speak ? 'speak-area' : 'options' + (q.list ? ' list' : '') + (q.optionsClass ? ' ' + q.optionsClass : '') });
       if (q.type === 'fill') H3A.ui.fillQuestion(grid, ctx, q, function (result, wrong) { done(result, wrong); }, feedback);
+      else if (q.type === 'sort') H3A.ui.sortQuestion(grid, ctx, q, function (list) { done(null, [], { items: list }); }, feedback);
       else if (q.type === 'match') H3A.ui.matchQuestion(grid, ctx, q, function (list) { done(null, [], { items: list }); }, feedback);
       else if (q.type === 'fix') H3A.ui.fixQuestion(grid, ctx, q, function (result, wrong) { done(result, wrong); }, feedback);
       else if (q.type === 'order') H3A.ui.orderQuestion(grid, ctx, q, function (result) { done(result, []); }, feedback);

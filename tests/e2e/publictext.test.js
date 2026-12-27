@@ -14,7 +14,8 @@ test('lesson text opens without the classroom password', async () => {
   await p.goto(BASE + '#/L01/read?s=bear');
   await p.waitForSelector('.reading .para', { timeout: 8000 });
   assert.equal(await p.$('.unlock'), null);
-  await p.goto(BASE + '#/L01/quiz?s=bear');
+  /* 第 1 課的理解提問前面有「認識比喻」，直接開到選擇題那一步 */
+  await p.goto(BASE + '#/L01/quiz?s=bear&step=extract');
   await p.waitForSelector('.option', { timeout: 8000 });
   assert.equal(await p.$('.unlock'), null);
   assert.deepEqual(errors, []);

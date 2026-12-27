@@ -12,8 +12,7 @@
       { a: 'phrase', icon: '📒', c: '#7A6BB5', desc: '認識短語：形容樣子＋的＋東西，看圖選疊字、說說看' },
       { a: 'pattern', icon: '🧩', c: '#C47A2C', desc: '學會句型，把兩件事用連接詞接起來' },
       { a: 'map', icon: '🗺️', c: '#AD4A6A', desc: '整理課文重點，放進課文地圖；找出人事時地物' },
-      { a: 'quiz', icon: '❓', c: '#B0563A', desc: '讀完課文，回答理解問題' },
-      { a: 'gist', icon: '🔎', c: '#8A5A2B', desc: '抓出重點、拼出大意，猜猜課文裡的人心裡在想什麼' }] },
+      { a: 'quiz', icon: '❓', c: '#B0563A', desc: '讀完課文，回答理解問題' }] },
     { title: '⭐ 加練挑戰', cards: [
       { a: 'similar', icon: '🔍', c: '#6A5AAE', desc: '長得很像的字，先看語詞、再看句子，選對的那一個' },
       { a: 'idiom', icon: '📜', c: '#A0573F', desc: '從生字學成語：成語卡、排字、放進句子、連連看' },
@@ -25,7 +24,7 @@
   ];
   /* 字詞活動要用到的資料；這一課沒有就不顯示（例如第 7 課沒有句型） */
   var NEEDS = { hanzi: 'hanzi', vocab: 'vocab', charword: 'charwords', sentence: 'vocab', similar: 'similar', fix: 'fix', listen: 'listen', phrase: 'phrase',
-    pattern: 'pattern', rhetoric: 'rhetoric', challenge: 'hanzi', idiom: 'idioms', gist: 'gist' };
+    pattern: 'pattern', rhetoric: 'rhetoric', challenge: 'hanzi', idiom: 'idioms' };
   function hasData(words, a) {
     var k = NEEDS[a]; if (!k) return true;
     var v = words && words[k];
