@@ -11,7 +11,7 @@ global.window = {};
 fs.readdirSync(DATA).filter(f => f.endsWith('.text.js')).forEach(f => require(path.join(DATA, f)));
 const TEXT = global.window.H3A_TEXT; delete global.window;
 const LESSONS = Object.keys(TEXT).filter(id => TEXT[id].genre).sort();
-const NO_GIST = Object.keys(TEXT).filter(id => !TEXT[id].genre).sort()[0];
+const NO_GIST = Object.keys(TEXT).filter(id => /^L/.test(id) && !TEXT[id].genre).sort()[0]; /* 測試伺服器預設拿掉其他冊的課 */
 
 const PORT = 8317, BASE = `http://localhost:${PORT}/`;
 let srv, browser;
