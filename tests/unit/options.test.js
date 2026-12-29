@@ -56,3 +56,16 @@ test('每一冊：答案是最長或最短的題目都不超過三成（猜長�
   }
   assert.deepEqual(bad, []);
 });
+
+/* 說說看的錯答要像同學真的會說的回答：不靠重複同一句話拉長，也不是「不知道」就交差 */
+test('說說看：錯答像真的回答（不重複拉長、不是不知道）', () => {
+  const repeats = s => {
+    const p = s.replace(/[^\p{L}\p{N}]/gu, '');
+    for (let i = 0; i + 3 <= p.length; i++) if (p.indexOf(p.slice(i, i + 3), i + 3) >= 0) return true;
+    return false;
+  };
+  const bad = [];
+  for (const q of ALL.filter(q => q.kind === '選選看'))
+    for (const s of q.wrong) if (repeats(s) || /^(不知道|不清楚)/.test(s)) bad.push(q.id + ' ' + s);
+  assert.equal(bad.length, 0, bad.length + ' 句：\n' + bad.join('\n'));
+});
