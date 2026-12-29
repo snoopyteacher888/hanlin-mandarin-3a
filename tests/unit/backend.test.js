@@ -102,12 +102,14 @@ test('pets: validate, upsert keeps newer, list by season', () => {
   assert.deepEqual(B.petsList([['bear', 1, '{}', 3], ['bear', 2, '{"a":1}', 4], ['', 1, '', 0]], 2), [{ student: 'bear', data: '{"a":1}', ts: 4 }]);
 });
 
-/* 三下的課次編號（B01…）也要收；其他字母不收 */
-test('records and speech accept 三下 lesson ids', () => {
-  assert.equal(B.validateRecord(rec({ lesson: 'B01' })), null);
-  assert.equal(B.validateRecord(rec({ lesson: 'X01' })), 'bad lesson');
-  assert.equal(B.validateSpeech(sp({ lesson: 'B01' })), null);
-  assert.equal(B.validateSpeech(sp({ lesson: 'X01' })), 'bad lesson');
+/* 三下（B01…）、二下（E）、四下（S）、五下（W）、六下（X）的課次編號也要收；其他字母不收 */
+test("records and speech accept every book's lesson ids", () => {
+  ['B01', 'E01', 'S01', 'W12', 'X03'].forEach(id => {
+    assert.equal(B.validateRecord(rec({ lesson: id })), null, id);
+    assert.equal(B.validateSpeech(sp({ lesson: id })), null, id);
+  });
+  assert.equal(B.validateRecord(rec({ lesson: 'Q01' })), 'bad lesson');
+  assert.equal(B.validateSpeech(sp({ lesson: 'Q01' })), 'bad lesson');
 });
 
 /* 團隊競賽：全班每一題的答錯率（不含名字） */

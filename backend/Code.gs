@@ -1,5 +1,5 @@
 /**
- * 國語三年級學習樂園（三上、三下）：老師後台（Google Apps Script）
+ * 國語學習樂園（二下、三上、三下、四下、五下、六下）：老師後台（Google Apps Script）
  *
  * 設定方式見 docs/teacher-guide.md：
  * 1. 在 Google 試算表選「擴充功能 → Apps Script」，把這整個檔案貼上。
@@ -20,7 +20,7 @@ function validateRecord(r) {
   if (typeof r.id !== 'string' || !r.id || r.id.length > 64) return 'bad id';
   if (typeof r.student !== 'string' || !r.student || r.student.length > 20) return 'bad student';
   if (typeof r.activity !== 'string' || !/^[a-z]{2,12}$/.test(r.activity)) return 'bad activity';
-  if (typeof r.lesson !== 'string' || !/^[LB]\d{2}$/.test(r.lesson)) return 'bad lesson';
+  if (typeof r.lesson !== 'string' || !/^[ELBSWX]\d{2}$/.test(r.lesson)) return 'bad lesson';
   if (r.place !== 'home' && r.place !== 'school') return 'bad place';
   if (!Array.isArray(r.items) || r.items.length > 50) return 'bad items';
   if (JSON.stringify(r).length > 20000) return 'too large';
@@ -119,7 +119,7 @@ function validateSpeech(r) {
   if (typeof r.id !== 'string' || !r.id || r.id.length > 64) return 'bad id';
   if (typeof r.student !== 'string' || !r.student || r.student.length > 20) return 'bad student';
   if (typeof r.activity !== 'string' || !/^[a-z]{2,12}$/.test(r.activity)) return 'bad activity';
-  if (typeof r.lesson !== 'string' || !/^[LB]\d{2}$/.test(r.lesson)) return 'bad lesson';
+  if (typeof r.lesson !== 'string' || !/^[ELBSWX]\d{2}$/.test(r.lesson)) return 'bad lesson';
   if (r.place !== 'home' && r.place !== 'school') return 'bad place';
   if (typeof r.qid !== 'string' || !r.qid || r.qid.length > 20) return 'bad qid';
   if (typeof r.prompt !== 'string' || r.prompt.length > 200) return 'bad prompt';
@@ -294,7 +294,7 @@ function doPost(e) {
 
   if (action === 'classStats') {
     var lessonC = String(body.lesson || '');
-    if (!/^[LB]\d\d$/.test(lessonC)) return json({ error: 'BAD_LESSON' });
+    if (!/^[ELBSWX]\d\d$/.test(lessonC)) return json({ error: 'BAD_LESSON' });
     var cache = CacheService.getScriptCache(), hit = cache.get('cs_' + lessonC);
     if (hit) return json({ stats: JSON.parse(hit) });
     var stats = classStats(recordsSheet().getDataRange().getValues().slice(1).filter(function (r) { return r[0]; }).map(fromRow), lessonC);

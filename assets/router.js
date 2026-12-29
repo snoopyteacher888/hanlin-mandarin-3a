@@ -55,8 +55,8 @@
     var hasRoster = H3A.session.roster().length > 0;
     if (p[0] !== 'teacher' && p[0] !== 'settings' && p[0] !== 'who' && hasRoster &&
         ((first && !p.length) || (settings.mode === 'class' && !classOk))) { whoPage(render); return; }
-    if (!p.length) { /* 首頁上方只放橘色的「翰林國語三年級」，放中間（老師要求）；三上、三下在首頁切換 */
-      H3A.pages.home(shell({ title: '翰林國語三年級', brand: true }), { go: go, settings: settings }); return; }
+    if (!p.length) { /* 首頁上方只放橘色的「翰林國語三年級」「康軒國語四年級」（看選哪一冊），放中間（老師要求）；各冊在首頁切換 */
+      H3A.pages.home(shell({ title: H3A.terms.brand(H3A.currentTerm()), brand: true }), { go: go, settings: settings }); return; }
     if (p[0] === 'who') { whoPage(function () { go('#/'); }); return; }
     if (p[0] === 'worksheet') {
       var wsMain = shell({ back: '#/', title: '學習單印製' });
@@ -76,7 +76,10 @@
       return;
     }
     var meta = lessonMeta(p[0]);
-    if (!meta || !meta.open) { go('#/'); return; }
+    /* 老師預覽還沒開放的課：網址加 ?preview=1，這個分頁之後都看得到（學生首頁照樣看不到） */
+    if (parsed.params && parsed.params.preview) { try { root.sessionStorage.setItem('h3a.preview', '1'); } catch (e) {} }
+    var preview = false; try { preview = root.sessionStorage.getItem('h3a.preview') === '1'; } catch (e) {}
+    if (!meta || !(meta.open || preview)) { go('#/'); return; }
     var activity = p[1] || null;
     if (activity && ACTIVITIES.indexOf(activity) < 0) { go('#/' + meta.id); return; }
 

@@ -1,6 +1,7 @@
 /* 自己畫的圖示（老師要求：表情符號在每台電腦、手機長得不一樣，換成每台都一樣的圖）。
-   畫面上出現下面這些表情符號時，自動換成同樣大小的小圖；題目內容裡的人物、食物等不換。
-   這個檔案在各年級國語、數學網站都一樣。 */
+   畫面上出現下面這些表情符號時，自動換成同樣大小的小圖。下面沒有列的（動物、食物、東西），借成語動畫自己畫的圖（idiomanim.js 的 propArt）；
+   老師要求：整個網站都不要出現系統貼圖。tests/unit/icons.test.js 會檢查有沒有漏掉的。
+   這個檔案在各年級國語、數學網站都一樣（沒有成語動畫的網站就只換下面列的）。 */
 (function () {
   var O = '#E07A2E', D = '#B85E1C', K = '#2B2A28', Y = '#F7B955', G = '#4CAF6A', R = '#E5534B', B = '#4A8FD6';
   function svg(body) { return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + body + '</svg>'; }
@@ -39,6 +40,7 @@
     '👂': svg('<path d="M7 9a5 5 0 0 1 10 0c0 3-2.5 4-3 6.5-.4 2.2-1.8 3.5-3.6 3.5A3 3 0 0 1 7.5 16" fill="#FFD3A8" stroke="' + D + '" stroke-width="1.6" stroke-linecap="round"/><path d="M10 9.5a2 2 0 0 1 4 0c0 1.3-1.5 1.8-1.5 3" fill="none" stroke="' + D + '" stroke-width="1.4" stroke-linecap="round"/>'),
     '📱': svg('<rect x="6.5" y="2" width="11" height="20" rx="2.5" fill="' + K + '"/><rect x="8" y="4.5" width="8" height="14" rx="1" fill="#7FB8E8"/><circle cx="12" cy="20.2" r=".9" fill="#fff"/>'),
     '💻': svg('<rect x="4" y="4.5" width="16" height="11" rx="1.5" fill="' + K + '"/><rect x="5.5" y="6" width="13" height="8" fill="#7FB8E8"/><path d="M1.5 17h21l-1.5 2.5H3z" fill="#9A958C" stroke="' + K + '" stroke-width="1" stroke-linejoin="round"/>'),
+    '▶': svg('<path d="M6.5 4l13 8-13 8z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>'),
     '🎵': svg('<path d="M9 17.5V5l10-2v12" fill="none" stroke="' + K + '" stroke-width="2"/><ellipse cx="6.5" cy="17.5" rx="3" ry="2.4" fill="' + O + '"/><ellipse cx="16.5" cy="15" rx="3" ry="2.4" fill="' + O + '"/>'),
     '🎧': svg('<path d="M4 15v-3a8 8 0 0 1 16 0v3" fill="none" stroke="' + K + '" stroke-width="2"/><rect x="2.5" y="13" width="5" height="8" rx="2" fill="' + O + '"/><rect x="16.5" y="13" width="5" height="8" rx="2" fill="' + O + '"/>')
   };
@@ -100,13 +102,36 @@
     '🥰': emo('happy', 'smile', '<path d="M19 6l-1-1a.7.7 0 0 1 1-1 .7.7 0 0 1 1 1z" fill="' + R + '"/>'), '😍': emo('heart', 'grin'),
     '😎': emo('shades', 'smile'), '🤐': emo('dot', 'zip'), '😐': emo('dot', 'flat'), '😕': emo('dot', 'frown'), '🤔': emo('dot', 'flat'), '😴': emo('happy', 'o')
   };
+  /* 其他表情和人物：一種寫一組 */
+  function each(list, make) { list.split(' ').forEach(function (k) { if (!PEOPLE[k]) PEOPLE[k] = make(k); }); }
+  each('😋 😆 😝 😜 😁 😃 🤩 🥳 🤗', function () { return emo('happy', 'grin'); });
+  each('😌 😇 😉 😅', function () { return emo('happy', 'smile'); });
+  each('😏 😬 🤨 🙉 🤫', function (k) { return emo('dot', k === '🤫' ? 'zip' : 'flat'); });
+  each('🙁 ☹ 😖 😩 😪 🥺 😣 😫 🤧 🤒', function (k) { return emo('sad', 'frown', k === '😪' || k === '🥺' ? tear : ''); });
+  each('😯 😲 😵', function () { return emo('wide', 'o'); });
+  each('🥶 😱', function () { return face({ skin: '#CFE3F5', blush: false, eyes: 'wide', mouth: 'o' }); });
+  each('😤 😈', function () { return emo('angry', 'flat'); });
+  PEOPLE['🥵'] = face({ skin: '#F28B82', blush: false, eyes: 'sad', mouth: 'o' });
+  PEOPLE['🤑'] = emo('happy', 'grin', '<circle cx="19" cy="5" r="3.2" fill="' + Y + '" stroke="#C58A1F"/>');
+  each('👷 💂 👮', function (k) { return face({ hair: 'cap', hc: k === '👷' ? Y : k === '👮' ? B : R }); });
+  each('👸 🤴', function (k) { return face({ hair: k === '👸' ? 'long' : 'short', extra: '<path d="M7.5 5.5V1l2.6 2L12 .5 13.9 3l2.6-2v4.5z" fill="' + Y + '" stroke="#C58A1F" stroke-width=".7"/>' }); });
+  each('🕵 🤷 ⛹ 🤸 🚣 🏇 👫 🙏 🙇 🧍 🚶 🏃 🙅 🙆 🏋 🦸 🦹', function () { return face({ hair: 'short', hc: '#6B4226' }); });
+  each('🧕 🏃‍♀', function () { return face({ hair: 'tails', hc: '#6B4226' }); });
+  PEOPLE['👋'] = svg('<path d="M7 12V6.5a1.3 1.3 0 0 1 2.6 0V11 4.3a1.3 1.3 0 0 1 2.6 0V11 5a1.3 1.3 0 0 1 2.6 0v6.5-4a1.3 1.3 0 0 1 2.6 0V15c0 4-2.5 6.5-5.8 6.5-3 0-4.6-1.6-7.6-6.3-.8-1.6 1-2.6 2-1.3z" fill="' + SK + '" stroke="' + D + '" stroke-width=".9" stroke-linejoin="round"/><path d="M19.5 3.5q2 1.5 2 4M3 5.5q-1.2 1.5-1 3.5" fill="none" stroke="' + B + '" stroke-width="1.3" stroke-linecap="round"/>');
   /* 全班：教室（黑板＋課桌椅）（老師要求，原本一家人的圖太醜） */
   PEOPLE['👨‍👩‍👧‍👦'] = svg('<rect x="2.5" y="2.5" width="19" height="11" rx="1.2" fill="#3F7D5C" stroke="#8A5A3B" stroke-width="1.6"/><path d="M5.5 6.5h6M5.5 9.5h4" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/><path d="M14 9.8l1.6 1.6 3-3.4" fill="none" stroke="' + Y + '" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 13.5h4" stroke="#fff" stroke-width="1"/>' +
     '<rect x="3" y="16.5" width="7.5" height="2" rx=".6" fill="' + O + '"/><path d="M4 18.5v3M9.5 18.5v3" stroke="' + D + '" stroke-width="1.2"/>' +
     '<rect x="13.5" y="16.5" width="7.5" height="2" rx=".6" fill="' + O + '"/><path d="M14.5 18.5v3M20 18.5v3" stroke="' + D + '" stroke-width="1.2"/>');
   Object.keys(PEOPLE).forEach(function (k) { if (!ICONS[k]) ICONS[k] = PEOPLE[k]; });
   var keys = Object.keys(ICONS).sort(function (a, b) { return b.length - a.length; });
-  var RE = new RegExp('(' + keys.map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')️?', 'g');
+  /* 先找上面列的，再找其他表情符號（含膚色、組合） */
+  var RE = new RegExp('((?:' + keys.map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')(?!\\uFE0F?\\u200D)|\\p{Extended_Pictographic}\\p{Emoji_Modifier}?(?:\\uFE0F?\\u200D\\p{Extended_Pictographic}\\p{Emoji_Modifier}?)*)\uFE0F?', 'gu');
+  /* 人＋職業（🧑‍🌾）沒有單獨畫的，用那個人的樣子 */
+  function pic(k) {
+    var ui = window.H3A && window.H3A.ui, one = k.split('\u200D')[0].replace(/\uFE0F/g, '');
+    return ICONS[k] || (ui && ui.propArt ? ui.propArt(k) : '') || (one !== k ? ICONS[one] : '') || '';
+  }
+  if (window.H3A && window.H3A.ui) window.H3A.ui.iconFor = pic;
   var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, OPTION: 1, TITLE: 1, SELECT: 1 };
   function fixText(t) {
     var s = t.nodeValue;
@@ -116,12 +141,14 @@
     var frag = document.createDocumentFragment(), last = 0, m;
     RE.lastIndex = 0;
     while ((m = RE.exec(s))) {
+      var art = pic(m[1]); if (!art) continue;
       if (m.index > last) frag.appendChild(document.createTextNode(s.slice(last, m.index)));
       var sp = document.createElement('span'); sp.className = 'emo';
       /* 原本的字留著（看不到），複製文字、念出來、程式比對都跟原來一樣 */
-      sp.innerHTML = ICONS[m[1]]; var tx = document.createElement('span'); tx.className = 'emo-t'; tx.textContent = m[0]; sp.appendChild(tx); frag.appendChild(sp);
+      sp.innerHTML = art; var tx = document.createElement('span'); tx.className = 'emo-t'; tx.textContent = m[0]; sp.appendChild(tx); frag.appendChild(sp);
       last = m.index + m[0].length;
     }
+    if (!last) return;
     if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
     p.replaceChild(frag, t);
   }

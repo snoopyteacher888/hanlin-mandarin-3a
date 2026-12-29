@@ -201,7 +201,7 @@
     return q;
   }
   /* 句型的關聯詞，畫面上標橘色 */
-  var CONJ_WORDS = ['只要', '就', '如果', '不但', '還', '因為', '所以', '只能', '竟然', '才', '一邊', '先', '再', '除了', '有人', '才能', '沒想到', '一會兒', '為了', '而且', '讓', '當', '可是', '不只'];
+  var CONJ_WORDS = ['只要', '就', '如果', '不但', '還', '因為', '所以', '只能', '竟然', '才', '一邊', '先', '再', '除了', '有人', '才能', '沒想到', '一會兒', '為了', '而且', '讓', '當', '可是', '不只', '即使', '一定', '卻', '沒有', '卻能', '只好', '接著', '最後', '連', '都', '過去', '直到', '這是', '也是', '不管', '總是', '因此', '既然', '一旦', '永遠', '於是', '既', '又', '反而', '不論', '總', '最喜歡', '最怕', '無論', '便', '有的', '會不會', '不僅', '雖然', '但是', '既', '就算', '每當', '免得', '之所以', '是因為', '只有', '否則', '也', '不知道是', '還是', '由於', '時而', '相較於', '比較', '首先', '其次', '隨著', '一面', '被', '像', '一樣', '到底', '越來越', '比', '更', '經過', '終於'];
   function matchQuestion(m, r) {
     var q = first(m, m.front + '……', null, r);
     q.say = m.front;
@@ -287,7 +287,14 @@
     return { id: x.id, prompt: '「' + x.sentence + '」\n用了什麼修辭？', say: say, autoSay: say,
       options: order.map(function (n) { return { text: n }; }), answer: order.indexOf(x.answer),
       reveal: { target: 'prompt', text: x.sentence, marks: rhetoricMarks((cards.filter(function (c) { return c.name === x.answer; })[0] || {}).key, x.sentence, x.mark) },
-      hints: { h1: { text: '想一想：這句話是把東西寫得像人、把東西比成別的東西、有重複的字，還是用問句？' }, h2: { text: x.clue }, teach: { text: x.explain } } };
+      hints: { h1: { text: rhetoricThink(order, cards) }, h2: { text: x.clue }, teach: { text: x.explain } } };
+  }
+  /* 第一層提示：兩個選項的修辭各是什麼意思，不說出修辭的名字（四年級以後有排比、摹寫，不能只講擬人、譬喻、疊字、設問） */
+  function rhetoricThink(names, cards) {
+    return '想一想：這句話是' + names.map(function (n) {
+      var c = cards.filter(function (k) { return k.name === n; })[0];
+      return '「' + String(c ? c.meaning : '').replace(/[。！]$/, '') + '」';
+    }).join('，還是') + '？';
   }
   /* 本身就是名詞的疊字（星星、媽媽），不算修辭的疊字 */
   var NOUN_AA = ['星星', '猩猩', '媽媽', '爸爸', '哥哥', '姊姊', '姐姐', '弟弟', '妹妹', '爺爺', '奶奶', '公公', '婆婆',
@@ -328,7 +335,7 @@
     q.hints = { h1: { text: '想一想：' + card.name + '是' + card.meaning }, h2: { text: p.clue }, teach: { text: p.explain } };
     return q;
   }
-  var PATTERN_WORDS = { zhiyao: '「只要」和「就」', ruguo: '「如果」、「不但」、「還」', yinwei: '「因為」和「只能」', jingran: '「竟然」', cai: '「才」', yibian: '兩次「一邊」', xianzai: '「先」和「再」', chule: '「除了」和「還」', youren: '兩次「有人」', caineng: '「才能」', meixiangdao: '「沒想到」', jiu: '「就」', yihuier: '兩次「一會兒」', weile: '「為了」', erqie: '「而且」', rang: '「讓」', yinsuo: '「因為」和「所以」', dang: '「當」', keshi: '「可是」', buzhi: '「不只」和「還」' };
+  var PATTERN_WORDS = { zhiyao: '「只要」和「就」', ruguo: '「如果」、「不但」、「還」', yinwei: '「因為」和「只能」', jingran: '「竟然」', cai: '「才」', yibian: '兩次「一邊」', xianzai: '「先」和「再」', chule: '「除了」和「還」', youren: '兩次「有人」', caineng: '「才能」', meixiangdao: '「沒想到」', jiu: '「就」', yihuier: '兩次「一會兒」', weile: '「為了」', erqie: '「而且」', rang: '「讓」', yinsuo: '「因為」和「所以」', dang: '「當」', keshi: '「可是」', buzhi: '「不只」和「還」', jishi: '「即使」和「也」', yiding: '「只要」和「一定」', que: '「卻」', meiyou: '「沒有」和「卻能」', zhihao: '「為了」和「只好」', xianjie: '「先」、「接著」、「最後」', liandou: '「連」和「都」', zhidao: '「過去」、「直到」、「才」', yeshi: '「這是」和「也是」', buguan: '「不管」和「總是」', yinci: '「因此」', budan: '「不但」和「還」', jiran: '「既然」和「就」', yidan: '「一旦」和「就」', bianbian: '兩次「邊」', yongyuan: '「永遠」', yushi: '「於是」', jiyou: '「既」和「又」', faner: '「反而」', bulun: '「不論」和「總」', zuipa: '「最喜歡」和「最怕」', wulun: '「無論」和「都」', bian: '「便」', budanye: '「不但」和「也」', youde: '兩個「有的」', huibuhui: '「會不會」和「就」', bujinye: '「不僅」和「也」', suiran: '「雖然」和「但是」', jiye: '「既」和「也」', jiusuan: '「就算」和「也」', meidang: '「每當」和「就」', bujinhai: '「不僅」和「還」', ruguojiu: '「如果」和「就」', miande: '「免得」', zhisuoyi: '「之所以」和「是因為」', zhiyaodou: '「只要」和「都」', zhiyoucai: '「只有」和「才」', fouze: '「否則」', buzhilian: '「不只」、「連」、「也」', danshi: '「但是」', buzhidao: '「不知道是」和「還是」', youyu: '「由於」', shier: '兩次「時而」', xiangjiao: '「相較於」和「比較」', shouxian: '「首先」、「其次」、「最後」', suizhe: '「隨著」', yimian: '兩次「一面」', youyou: '「又」', bei: '「被」', xiangyiyang: '「像」和「一樣」', daodi: '「到底」和「還是」', yuelaiyue: '「越來越」', bigeng: '「比」和「更」', jingguo: '「經過」和「終於」', youer: '兩個「又」', zhihaozuo: '「只好」', yijiu: '「一」和「就」' };
   /* 上面沒特別寫的句型，直接用判斷對錯的那幾個關鍵詞組成提示 */
   function patternWords(key) {
     if (PATTERN_WORDS[key]) return PATTERN_WORDS[key];

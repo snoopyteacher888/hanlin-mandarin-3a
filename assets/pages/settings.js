@@ -11,8 +11,8 @@
     // 裝置模式
     var mode = section('這台裝置是誰在用？');
     var sel = h('select', { class: 'big-select', 'aria-label': '這台裝置的使用者' },
-      h('option', { value: 'class' }, '👨‍👩‍👧‍👦 全班（學校電子白板）'),
-      roster.map(function (r) { return h('option', { value: r.id }, r.emoji + ' ' + r.name); }),
+      h('option', { value: 'class' }, '全班（學校電子白板）'),
+      roster.map(function (r) { return h('option', { value: r.id }, r.name); }),
       h('option', { value: '' }, '每次讓學生自己選'));
     sel.value = s.mode === 'class' ? 'class' : (s.student || '');
     sel.addEventListener('change', function () {

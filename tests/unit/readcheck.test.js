@@ -5,7 +5,7 @@ const R = require('../../assets/core/readcheck.js');
 const body = /H3A_PINYIN = "([^"]*)"/.exec(fs.readFileSync(path.join(__dirname, '../../data/pinyin.js'), 'utf8'))[1];
 R.setTable(body);
 const dir = path.join(__dirname, '../../data');
-const lessons = fs.readdirSync(dir).filter(f => /^lesson\d+\.text\.js$/.test(f)).map(f => {
+const lessons = fs.readdirSync(dir).filter(f => /^lessonB?\d+\.text\.js$/.test(f)).map(f => {
   const w = {}; new Function('window', fs.readFileSync(path.join(dir, f), 'utf8'))(w);
   return Object.values(w.H3A_TEXT)[0];
 });
