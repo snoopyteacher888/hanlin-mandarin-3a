@@ -11,8 +11,9 @@ const text = o => typeof o === 'string' ? o : Array.isArray(o) ? o[0] : o.text;
 /* [{ id, kind, right:[...], wrong:[...] }]：理解提問、單元測驗、地圖最後一題、選選看、文體訓練的選擇題、句型看圖接句子 */
 function questions() {
   const out = [];
-  for (const f of fs.readdirSync(DATA).filter(f => /^lesson\d\d\.text\.js$/.test(f)).sort()) {
-    const id = 'L' + f.slice(6, 8);
+  /* 三上是 lesson01，其他冊前面加字母（lessonB01、lessonS01……） */
+  for (const f of fs.readdirSync(DATA).filter(f => /^lesson[BESWX]?\d\d\.text\.js$/.test(f)).sort()) {
+    const m = f.match(/^lesson([BESWX]?)(\d\d)/), id = (m[1] || 'L') + m[2];
     global.window = {}; require(path.join(DATA, f)); const t = window.H3A_TEXT[id]; delete global.window;
     const w = require(path.join(DATA, f.replace('text', 'words')));
     const choice = (kind, q) => out.push({ id: id + ' ' + q.id, kind, right: [text(q.options[q.answer])], wrong: q.options.filter((_, i) => i !== q.answer).map(text) });
@@ -44,10 +45,14 @@ test('每一題：選項長度差不多，答案不會比錯的都長或都短',
   assert.equal(bad.length, 0, bad.length + ' 題：\n' + bad.join('\n'));
 });
 
-test('整個年級：答案是最長或最短的題目都不超過三成（猜長短猜不到）', () => {
-  const qs = ALL.filter(q => q.right.length === 1);
-  const longest = qs.filter(q => len(q.right[0]) > Math.max(...q.wrong.map(len))).length;
-  const shortest = qs.filter(q => len(q.right[0]) < Math.min(...q.wrong.map(len))).length;
-  assert.ok(longest <= qs.length * 0.3, `最長 ${longest}／${qs.length}`);
-  assert.ok(shortest <= qs.length * 0.3, `最短 ${shortest}／${qs.length}`);
+test('每一冊：答案是最長或最短的題目都不超過三成（猜長短猜不到）', () => {
+  const bad = [];
+  for (const book of [...new Set(ALL.map(q => q.id[0]))]) {
+    const qs = ALL.filter(q => q.id[0] === book && q.right.length === 1);
+    const longest = qs.filter(q => len(q.right[0]) > Math.max(...q.wrong.map(len))).length;
+    const shortest = qs.filter(q => len(q.right[0]) < Math.min(...q.wrong.map(len))).length;
+    if (longest > qs.length * 0.3) bad.push(`${book} 最長 ${longest}／${qs.length}`);
+    if (shortest > qs.length * 0.3) bad.push(`${book} 最短 ${shortest}／${qs.length}`);
+  }
+  assert.deepEqual(bad, []);
 });
